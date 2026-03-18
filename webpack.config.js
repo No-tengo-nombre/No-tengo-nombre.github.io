@@ -7,7 +7,7 @@ module.exports = {
     frontend: './frontend/src/index.js',
   },
   output: {
-    path: path.resolve('./static/'),
+    path: path.resolve('./frontend/static/frontend/'),
     filename: '[name]-[fullhash].js',
     publicPath: 'static/frontend/',
   },
