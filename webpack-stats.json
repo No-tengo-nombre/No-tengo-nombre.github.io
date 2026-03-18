@@ -1,0 +1,16 @@
+{
+  "status": "done",
+  "assets": {
+    "frontend-961776e3a9e07495a0c3.js": {
+      "name": "frontend-961776e3a9e07495a0c3.js",
+      "path": "/home/n0ne/projects/No-tengo-nombre.github.io/static/frontend-961776e3a9e07495a0c3.js",
+      "publicPath": "static/frontend/frontend-961776e3a9e07495a0c3.js"
+    }
+  },
+  "chunks": {
+    "frontend": [
+      "frontend-961776e3a9e07495a0c3.js"
+    ]
+  },
+  "publicPath": "static/frontend/"
+}

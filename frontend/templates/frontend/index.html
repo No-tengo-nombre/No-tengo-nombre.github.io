@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{% load render_bundle from webpack_loader %}
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +7,7 @@
   <title>My Site</title>
 </head>
 <body>
-  <div id="app">Hello world! uwuwu</div>
+  <div id="app"></div>
+{% render_bundle 'frontend' %}
 </body>
 </html>
