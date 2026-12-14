@@ -46,11 +46,16 @@ import background_still from "../assets/bus-stop-still.webp";
 
     body {
         background-image: url("../assets/bus-stop.avif");
-        /* background-image: url("../assets/sakura-street.gif"); */
         background-position: center;
         background-repeat: no-repeat;
         background-attachment: fixed;
         background-size: cover;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        body {
+            background-image: url("../assets/bus-stop-still.webp");
+        }
     }
 </style>
 
