@@ -20,7 +20,7 @@ import icon_location_w from "../assets/location-w.svg";
     <Background />
     <div id="container">
         <banner class="glass dark-transparent-bg" id="banner">
-            <canvas class="blur" aria-hidden="true"></canvas>
+            <!-- <canvas class="blur" aria-hidden="true"></canvas> -->
             <div id="namecard-container">
                 <!-- <div id="namecard"> -->
                 <!--     Cristóbal Allendes -->
@@ -127,25 +127,25 @@ import icon_location_w from "../assets/location-w.svg";
     }
 </style>
 
-<script>
-    const v = document.getElementById("background");
-    const cs = [...document.querySelectorAll(".glass > canvas.blur")];
-    const q = 0.5; // render at half res, invisible under blur
-    function draw() {
-    if (v.readyState >= 2) {
-        const W = innerWidth, H = innerHeight;
-        const s = Math.max(W / v.videoWidth, H / v.videoHeight);
-        const w = v.videoWidth * s, h = v.videoHeight * s;
-        for (const c of cs) {
-        const r = c.getBoundingClientRect();
-        if (c.width !== Math.round(r.width * q)) { c.width = r.width * q; c.height = r.height * q; }
-        const x = c.getContext("2d");
-        x.setTransform(q, 0, 0, q, 0, 0);
-        x.filter = "blur(20px)";
-        x.drawImage(v, (W - w) / 2 - r.left, (H - h) / 2 - r.top, w, h);
-        }
-    }
-    requestAnimationFrame(draw);
-    }
-    draw();
-</script>
+<!-- <script> -->
+<!--     const v = document.getElementById("background"); -->
+<!--     const cs = [...document.querySelectorAll(".glass > canvas.blur")]; -->
+<!--     const q = 0.5; // render at half res, invisible under blur -->
+<!--     function draw() { -->
+<!--     if (v.readyState >= 2) { -->
+<!--         const W = innerWidth, H = innerHeight; -->
+<!--         const s = Math.max(W / v.videoWidth, H / v.videoHeight); -->
+<!--         const w = v.videoWidth * s, h = v.videoHeight * s; -->
+<!--         for (const c of cs) { -->
+<!--         const r = c.getBoundingClientRect(); -->
+<!--         if (c.width !== Math.round(r.width * q)) { c.width = r.width * q; c.height = r.height * q; } -->
+<!--         const x = c.getContext("2d"); -->
+<!--         x.setTransform(q, 0, 0, q, 0, 0); -->
+<!--         x.filter = "blur(20px)"; -->
+<!--         x.drawImage(v, (W - w) / 2 - r.left, (H - h) / 2 - r.top, w, h); -->
+<!--         } -->
+<!--     } -->
+<!--     requestAnimationFrame(draw); -->
+<!--     } -->
+<!--     draw(); -->
+<!-- </script> -->
