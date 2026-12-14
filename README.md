@@ -1,7 +1,7 @@
 # My personal webpage
-This is a repository to host my personal webpage using "GitHub Pages".
+![Deploy](https://github.com/No-tengo-nombre/No-tengo-nombre.github.io/actions/workflows/deploy.yml/badge.svg)
 
-It uses django to serve a React app, as well as some API entrypoints that I create to (mostly) play around.
+This is a repository to host my personal webpage using GitHub Pages, created using astro.
 
 ## License
 
