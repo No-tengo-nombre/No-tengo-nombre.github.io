@@ -25,6 +25,7 @@ banner {
 }
 
 .glass {
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur(50px);
+    -webkit-backdrop-filter: blur(50px);
 }
 

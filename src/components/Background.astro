@@ -1,11 +1,26 @@
+---
+import background from "../assets/bus-stop.webp";
+---
+
+<img id="background" src={background.src} alt="" />
+
+
 <style>
-    body {
-        /* background-image: url("../assets/bus-stop.gif"); */
-        background-image: url("../assets/sakura-street.gif");
-        background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
-        background-size: cover;
+    #background {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        object-fit: cover;
+        z-index: -1;
     }
+
+    /* body { */
+    /*     /1* background-image: url("../assets/bus-stop.gif"); *1/ */
+    /*     background-image: url("../assets/sakura-street.gif"); */
+    /*     background-position: center; */
+    /*     background-repeat: no-repeat; */
+    /*     background-attachment: fixed; */
+    /*     background-size: cover; */
+    /* } */
 </style>
 
