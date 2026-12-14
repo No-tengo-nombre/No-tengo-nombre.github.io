@@ -1,11 +1,124 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import "../styles/global.css";
+import Background from '../components/Background.astro';
+import MediumTextSeparator from '../components/MediumTextSeparator.astro';
+import SmallTextSeparator from '../components/SmallTextSeparator.astro';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import icon_github_b from "../assets/logos/github-b.svg";
+import icon_github_w from "../assets/logos/github-w.svg";
+import icon_linkedin_b from "../assets/logos/linkedin-b.svg";
+import icon_linkedin_w from "../assets/logos/linkedin-w.svg";
+import icon_orcid_b from "../assets/logos/orcid-b.svg";
+import icon_orcid_w from "../assets/logos/orcid-w.svg";
+import icon_location_b from "../assets/location-b.svg";
+import icon_location_w from "../assets/location-w.svg";
 ---
 
 <Layout>
-	<Welcome />
+    <Background />
+    <div id="container">
+        <banner class="glass dark-transparent-bg" id="banner">
+            <div id="namecard-container">
+                <div id="namecard">
+                    Cristóbal Allendes
+                </div>
+                <div id="namecard-location">
+                    <img src={icon_location_w.src} id="location-logo"/>
+                    <p>Santiago, Chile</p>
+                </div>
+            </div>
+            <div id="desc-container">
+                <h1 id="desc-subtitle">
+                    R&D engineer
+                    <MediumTextSeparator />
+                    MSc in Electrical Engineering
+                </h1>
+                <p id="desc-short">
+                Expert in Bayesian estimation, machine learning and information theory applied to fault detection and prognostics.
+                </p>
+                <div id="desc-socials">
+                    <a href="https://github.com/No-tengo-nombre"><img class="logo" src={icon_github_w.src}/></a>
+                    <SmallTextSeparator />
+                    <a href="https://www.linkedin.com/in/cristobal-allendes-molina/"><img class="logo" src={icon_linkedin_w.src}/></a>
+                    <SmallTextSeparator />
+                    <a href="https://orcid.org/0009-0009-6189-2368"><img class="logo" src={icon_orcid_w.src}/></a>
+                </div>
+            </div>
+        </banner>
+    </div>
 </Layout>
+
+
+<style>
+    #namecard-container {
+        width: 50%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    #namecard-location {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+    }
+
+    #location-logo {
+        height: 20px;
+        margin: 10px;
+    }
+
+    #namecard {
+        font-size: 48pt;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    #banner {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        height: 30%;
+    }
+
+    #desc-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #desc-subtitle {
+        display: flex;
+        flex-direction: row;
+        text-align: center;
+        align-items: center;
+        font-size: 24pt;
+    }
+
+    #desc-short {
+        text-align: center;
+        font-size: 12pt;
+        margin-bottom: 70px;
+    }
+
+    #desc-socials {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        height: 10px
+    }
+
+    .logo {
+        height: 30px;
+        margin: 10px;
+    }
+
+    #container {
+        display: flex;
+        align-items: center;
+        height: 100vh;
+    }
+</style>
+

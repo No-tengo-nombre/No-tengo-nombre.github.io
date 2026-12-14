@@ -1,0 +1,21 @@
+---
+import astrologo from "../assets/astro.svg";
+---
+
+<div id="nav-bar">
+    <img id="logo" src={astrologo.src} alt=""/>
+</div>
+
+<style>
+    #nav-bar {
+        position: fixed;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        top: 0%;
+        left: 0%;
+        background-image: linear-gradient(rgba(14, 14, 14, 0.95), rgba(11, 11, 11, 0.95));
+    }
+</style>
+
