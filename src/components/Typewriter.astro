@@ -1,0 +1,72 @@
+---
+interface Props {
+    text: string;
+    speed?: number;
+    delay?: number;
+    caret?: string;
+}
+const { text, speed = 0.05, delay = 0.3, caret = "·" } = Astro.props;
+const chars = [...text];
+---
+<span class="tw">
+    <span class="sr-only">{text}</span>
+    <span aria-hidden="true">
+        {chars.map((c, i) => <span class="ch" style={`--i: ${i}`}>{c}</span>)}<span class="caret" style={`--i: ${chars.length}`}>{caret}</span>
+    </span>
+</span>
+
+<style define:vars={{ speed: `${speed}s`, delay: `${delay}s`, caret: JSON.stringify(caret) }}>
+    .ch {
+        position: relative;
+        opacity: 0;
+        animation: appear 0.01s forwards;
+        animation-delay: calc(var(--delay) + var(--i) * var(--speed));
+    }
+
+    .tw {
+        display: block;
+        font-family: 'La Belle Aurore', cursive;
+        font-size: 64pt;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    /* moving caret: visible only while this char is the newest one */
+    .ch::after {
+        content: var(--caret);
+        position: absolute;
+        left: 100%;
+        opacity: 0;
+        animation: flash var(--speed) linear;
+        animation-delay: calc(var(--delay) + var(--i) * var(--speed));
+    }
+
+    /* final caret: hidden until typing ends, then blinks */
+    .caret {
+        opacity: 0;
+        animation: blink 0.8s step-end infinite;
+        animation-delay: calc(var(--delay) + var(--i) * var(--speed));
+    }
+
+    @keyframes appear { to { opacity: 1; } }
+    @keyframes flash { from, to { opacity: 1; } }
+    @keyframes blink {
+        0% { opacity: 1; }
+        50% { opacity: 0; }
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ch { animation: none; opacity: 1; }
+        .ch::after { display: none; }
+        .caret { animation: none; opacity: 1; }
+    }
+</style>
