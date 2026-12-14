@@ -1,5 +1,6 @@
 ---
-import background from "../assets/bus-stop.webp";
+// import background from "../assets/bus-stop.webp";
+import background from "../assets/1920x1080.mp4";
 import background_still from "../assets/bus-stop-still.webp";
 ---
 
@@ -9,17 +10,28 @@ import background_still from "../assets/bus-stop-still.webp";
 <!--     <img id="background" src={background.src} alt="" aria-hidden="true" /> -->
 <!-- </picture> -->
 
-<picture>
-    <source srcset={background_still.src} media="(prefers-reduced-motion: reduce)" />
-    <img
-        id="background"
-        src={background.src}
-        alt=""
-        aria-hidden="true"
-        style={`background-image: url(${background_still.src});`}
-        onerror="this.removeAttribute('src')"
-    />
-</picture>
+<!-- <picture> -->
+<!--     <source srcset={background_still.src} media="(prefers-reduced-motion: reduce)" /> -->
+<!--     <img -->
+<!--         id="background" -->
+<!--         src={background.src} -->
+<!--         alt="" -->
+<!--         aria-hidden="true" -->
+<!--         style={`background-image: url(${background_still.src});`} -->
+<!--         onerror="this.removeAttribute('src')" -->
+<!--     /> -->
+<!-- </picture> -->
+
+<video id="background" src={background} poster={background_still.src}
+  muted loop playsinline preload="auto" aria-hidden="true"></video>
+
+<script>
+  const v = document.getElementById("background");
+  const mq = matchMedia("(prefers-reduced-motion: reduce)");
+  const sync = () => (mq.matches ? v.pause() : v.play().catch(() => {}));
+  mq.addEventListener("change", sync);
+  sync();
+</script>
 
 
 <style>

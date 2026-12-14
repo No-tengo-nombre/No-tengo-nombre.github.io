@@ -5,7 +5,7 @@ body {
 }
 
 .dark-transparent-bg {
-    background: rgba(0, 0, 0, 0.5);
+    background: rgb(0, 0, 0);
 }
 
 card {
@@ -22,10 +22,26 @@ banner {
     padding: 1%;
     padding-left: 10%;
     padding-right: 10%;
+    box-sizing: border-box;
 }
+
+/* .glass { */
+/*     backdrop-filter: blur(50px); */
+/*     -webkit-backdrop-filter: blur(50px); */
+/* } */
 
 .glass {
-    backdrop-filter: blur(50px);
-    -webkit-backdrop-filter: blur(50px);
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
 }
 
+.glass > canvas.blur {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    filter: brightness(0.5);
+}
