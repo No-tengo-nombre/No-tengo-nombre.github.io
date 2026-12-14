@@ -1,6 +1,6 @@
 ---
-// import background from "../assets/bus-stop.webp";
-import background from "../assets/1920x1080.mp4";
+import background from "../assets/bus-stop.webp";
+// import background from "../assets/1920x1080.mp4";
 import background_still from "../assets/bus-stop-still.webp";
 ---
 
@@ -22,35 +22,35 @@ import background_still from "../assets/bus-stop-still.webp";
 <!--     /> -->
 <!-- </picture> -->
 
-<video id="background" src={background} poster={background_still.src}
-  muted loop playsinline preload="auto" aria-hidden="true"></video>
+<!-- <video id="background" src={background} poster={background_still.src} -->
+<!--   muted loop playsinline preload="auto" aria-hidden="true"></video> -->
 
-<script>
-  const v = document.getElementById("background");
-  const mq = matchMedia("(prefers-reduced-motion: reduce)");
-  const sync = () => (mq.matches ? v.pause() : v.play().catch(() => {}));
-  mq.addEventListener("change", sync);
-  sync();
-</script>
+<!-- <script> -->
+<!--   const v = document.getElementById("background"); -->
+<!--   const mq = matchMedia("(prefers-reduced-motion: reduce)"); -->
+<!--   const sync = () => (mq.matches ? v.pause() : v.play().catch(() => {})); -->
+<!--   mq.addEventListener("change", sync); -->
+<!--   sync(); -->
+<!-- </script> -->
 
 
 <style>
-    #background {
-        position: fixed;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        z-index: -1;
-    }
-
-    /* body { */
-    /*     /1* background-image: url("../assets/bus-stop.gif"); *1/ */
-    /*     background-image: url("../assets/sakura-street.gif"); */
-    /*     background-position: center; */
-    /*     background-repeat: no-repeat; */
-    /*     background-attachment: fixed; */
-    /*     background-size: cover; */
+    /* #background { */
+    /*     position: fixed; */
+    /*     inset: 0; */
+    /*     width: 100%; */
+    /*     height: 100%; */
+    /*     object-fit: cover; */
+    /*     z-index: -1; */
     /* } */
+
+    body {
+        background-image: url("../assets/bus-stop.webp");
+        /* background-image: url("../assets/sakura-street.gif"); */
+        background-position: center;
+        background-repeat: no-repeat;
+        background-attachment: fixed;
+        background-size: cover;
+    }
 </style>
 
