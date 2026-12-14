@@ -81,6 +81,7 @@ import icon_location_w from "../assets/location-w.svg";
         flex-direction: row;
         align-items: center;
         height: 30%;
+        padding: 2%;
     }
 
     #desc-container {
@@ -91,11 +92,14 @@ import icon_location_w from "../assets/location-w.svg";
     }
 
     #desc-subtitle {
-        display: flex;
-        flex-direction: row;
+        /* display: flex; */
+        /* flex-direction: row; */
+        /* align-items: center; */
+        flex-wrap: wrap;
+        justify-content: center;
         text-align: center;
-        align-items: center;
-        font-size: 24pt;
+        /* font-size: 24pt; */
+        font-size: clamp(16pt, 5vw, 24pt);
     }
 
     #desc-short {
@@ -119,29 +123,27 @@ import icon_location_w from "../assets/location-w.svg";
     #container {
         display: flex;
         align-items: center;
-        height: 100vh;
+        min-height: 100svh;
+    }
+
+    @media (max-width: 768px) {
+        #banner {
+            flex-direction: column;
+            height: auto;
+            padding: 24px 6%;
+            gap: 8px;
+        }
+
+        #namecard-container {
+            width: 100%;
+        }
+
+        #desc-short {
+            margin-bottom: 16px;
+        }
+
+        #desc-socials {
+            height: auto;
+        }
     }
 </style>
-
-<!-- <script> -->
-<!--     const v = document.getElementById("background"); -->
-<!--     const cs = [...document.querySelectorAll(".glass > canvas.blur")]; -->
-<!--     const q = 0.5; // render at half res, invisible under blur -->
-<!--     function draw() { -->
-<!--     if (v.readyState >= 2) { -->
-<!--         const W = innerWidth, H = innerHeight; -->
-<!--         const s = Math.max(W / v.videoWidth, H / v.videoHeight); -->
-<!--         const w = v.videoWidth * s, h = v.videoHeight * s; -->
-<!--         for (const c of cs) { -->
-<!--         const r = c.getBoundingClientRect(); -->
-<!--         if (c.width !== Math.round(r.width * q)) { c.width = r.width * q; c.height = r.height * q; } -->
-<!--         const x = c.getContext("2d"); -->
-<!--         x.setTransform(q, 0, 0, q, 0, 0); -->
-<!--         x.filter = "blur(20px)"; -->
-<!--         x.drawImage(v, (W - w) / 2 - r.left, (H - h) / 2 - r.top, w, h); -->
-<!--         } -->
-<!--     } -->
-<!--     requestAnimationFrame(draw); -->
-<!--     } -->
-<!--     draw(); -->
-<!-- </script> -->

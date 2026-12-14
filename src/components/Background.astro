@@ -4,16 +4,33 @@ import background_still from "../assets/bus-stop-still.webp";
 ---
 
 <style>
-    body {
+    /* body { */
+    /*     background-image: url("../assets/bus-stop.avif"); */
+    /*     background-position: center; */
+    /*     background-repeat: no-repeat; */
+    /*     background-attachment: fixed; */
+    /*     background-size: cover; */
+    /* } */
+
+    /* @media (prefers-reduced-motion: reduce) { */
+    /*     body { */
+    /*         background-image: url("../assets/bus-stop-still.webp"); */
+    /*     } */
+    /* } */
+
+    :global(body)::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: -1;
         background-image: url("../assets/bus-stop.avif");
         background-position: center;
-        background-repeat: no-repeat;
-        background-attachment: fixed;
         background-size: cover;
+        background-repeat: no-repeat;
     }
 
     @media (prefers-reduced-motion: reduce) {
-        body {
+        :global(body)::before {
             background-image: url("../assets/bus-stop-still.webp");
         }
     }
