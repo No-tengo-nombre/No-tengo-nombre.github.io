@@ -1,7 +1,5 @@
 # My personal webpage
-This is a repository to host my personal webpage using "GitHub Pages".
-
-It uses django to serve a React app, as well as some API entrypoints that I create to (mostly) play around.
+This is a repository to host my personal webpage using GitHub Pages, created using astro.
 
 ## License
 
