@@ -1,0 +1,38 @@
+---
+const { role, date, current = false } = Astro.props;
+---
+
+<div class="workplace-role-container">
+  <div class="workplace-role-date-container">
+    <h3 class="workplace-role">{role}</h3>
+    <hr class="separator" />
+    <h4 class="workplace-date">{date}{current && <em>current</em>}</h4>
+  </div>
+  <slot />
+</div>
+
+<style>
+  .workplace-role-container {
+    margin-top: 0%;
+    margin-bottom: 0%;
+  }
+
+  .workplace-role-date-container {
+    display: flex;
+    flex-direction: row;
+    margin-top: 0%;
+    margin-bottom: 0%;
+  }
+
+  .workplace-role-date-container > .separator {
+    flex-grow: 1;
+    border: 0;
+    border-bottom: 1px dotted white;
+    margin: 2em;
+    margin-bottom: 2em;
+  }
+
+  .workplace-date {
+    font-weight: 100;
+  }
+</style>

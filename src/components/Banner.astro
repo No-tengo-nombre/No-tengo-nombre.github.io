@@ -1,0 +1,34 @@
+<banner class="glass dark-transparent-bg" id="banner">
+  <slot />
+</banner>
+
+
+<style>
+  banner {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 30%;
+    padding: 2%;
+  }
+
+  #banner.is-hidden {
+    display: none;
+  }
+
+  #banner.is-fading {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+  }
+
+  @media (max-width: 768px) {
+    #banner {
+      flex-direction: column;
+      height: auto;
+      padding: 24px 6%;
+      gap: 8px;
+    }
+  }
+</style>
+

@@ -1,12 +1,14 @@
-<div id="nav-bar">
-  <ul class="index">
-    <li class="nav-item">
-      <p>About</p>
-    </li>
-    <li class="nav-item">
-      <p>Projects</p>
-    </li>
-  </ul>
+---
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+
+const isActive = (href: string) => path === href;
+---
+
+<div class="index glass" id="nav-bar">
+  <a href="/" class:list={{ "nav-item": true, active: isActive("/") }}>Home</a>
+  <a href="/experience" class:list={{ "nav-item": true, active: isActive("/experience") }}>Experience</a>
+  <a href="/projects" class:list={{ "nav-item": true, active: isActive("/projects") }}>Projects</a>
+  <a href="/education" class:list={{ "nav-item": true, active: isActive("/education") }}>Education</a>
 </div>
 
 <style>
@@ -16,17 +18,17 @@
     flex-direction: row;
     align-items: center;
     width: 100%;
-    height: 5%;
+    height: 40px;
     top: 0%;
     left: 0%;
-    /* background: rgba(0, 0, 0, 0.2); */
-    background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0));
+    background-color: rgba(0, 0, 0, 0.4);
+    z-index: 2;
   }
 
-  #nav-bar .index {
+  #nav-bar.index {
     flex: 100%;
-    padding-left: 50%;
-    padding-right: 1%;
+    padding-left: 0%;
+    padding-right: 0%;
     text-align: center;
     font-size: 12pt;
     display: flex;
@@ -36,23 +38,44 @@
   }
 
   .nav-item {
-    display: inline;
-    float: left;
-    flex: auto;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  a.nav-item {
+    text-decoration: none;
+    color: white;
   }
 
   .nav-item:hover {
-    background-color: rgba(30, 30, 30, 1);
-    transition: background-color 0.2s;
+    background-color: rgba(0, 0, 0, 0.5);
+    transition: all 0.2s;
     cursor: pointer;
   }
 
   .nav-item.active {
-    background-color: rgba(20, 20, 20, 0.6);
-    transition: all 0.1s;
+    font-weight: bold;
+    background-color: rgba(0, 0, 0, 0.6);
   }
 
   .nav-item.active:hover {
-    background-color: rgba(50, 50, 50, 0.5);
+    background-color: rgba(0, 0, 0, 0.7);
+    transition: background-color 0.2s;
+  }
+
+  @media (max-width: 768px) {
+    #nav-bar.index {
+      flex-direction: column;
+      height: auto;
+      /* padding: 24px 6%; */
+      /* gap: 12px; */
+    }
+
+    .nav-item {
+      padding: 2px;
+    }
   }
 </style>

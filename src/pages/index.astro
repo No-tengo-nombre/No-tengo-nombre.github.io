@@ -1,10 +1,11 @@
 ---
 import "../styles/global.css";
+import Banner from "../components/Banner.astro";
 import Background from "../components/Background.astro";
 import LargeTextSeparator from "../components/LargeTextSeparator.astro";
 import MediumTextSeparator from "../components/MediumTextSeparator.astro";
 import SmallTextSeparator from "../components/SmallTextSeparator.astro";
-import Layout from "../layouts/Layout.astro";
+import HomeLayout from "../layouts/HomeLayout.astro";
 import Typewriter from "../components/Typewriter.astro";
 
 import icon_github_w from "../assets/logos/github-w.svg";
@@ -14,11 +15,10 @@ import icon_itchio_w from "../assets/logos/itchio-w.svg";
 import icon_location_w from "../assets/location-w.svg";
 ---
 
-<Layout>
+<HomeLayout>
   <Background />
-  <!-- <Navigation /> -->
   <div id="container">
-    <banner class="glass dark-transparent-bg" id="banner">
+    <Banner>
       <div id="namecard-container">
         <Typewriter text="Cristóbal Allendes" />
         <div id="namecard-location">
@@ -63,9 +63,9 @@ import icon_location_w from "../assets/location-w.svg";
           </a>
         </div>
       </div>
-    </banner>
+    </Banner>
   </div>
-</Layout>
+</HomeLayout>
 
 <script>
   document.querySelectorAll<HTMLElement>(".nav-item").forEach((link) => {
@@ -123,27 +123,26 @@ import icon_location_w from "../assets/location-w.svg";
     /* font-family: 'Edu NSW ACT Cursive Variable', cursive; */
     font-family: "La Belle Aurore", cursive;
     font-size: 64pt;
-    font-weight: 500;
     text-align: center;
   }
 
-  #banner {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    height: 30%;
-    padding: 2%;
-  }
+  /* #banner { */
+  /*   display: flex; */
+  /*   flex-direction: row; */
+  /*   align-items: center; */
+  /*   height: 30%; */
+  /*   padding: 2%; */
+  /* } */
 
-  #banner.is-hidden {
-    display: none;
-  }
+  /* #banner.is-hidden { */
+  /*   display: none; */
+  /* } */
 
-  #banner.is-fading {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.1s ease;
-  }
+  /* #banner.is-fading { */
+  /*   opacity: 0; */
+  /*   pointer-events: none; */
+  /*   transition: opacity 0.1s ease; */
+  /* } */
 
   #desc-container {
     display: flex;
@@ -221,12 +220,12 @@ import icon_location_w from "../assets/location-w.svg";
   }
 
   @media (max-width: 768px) {
-    #banner {
-      flex-direction: column;
-      height: auto;
-      padding: 24px 6%;
-      gap: 8px;
-    }
+    /* #banner { */
+    /*   flex-direction: column; */
+    /*   height: auto; */
+    /*   padding: 24px 6%; */
+    /*   gap: 8px; */
+    /* } */
 
     #namecard-container {
       width: 100%;

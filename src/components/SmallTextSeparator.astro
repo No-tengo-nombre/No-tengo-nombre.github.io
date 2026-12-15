@@ -1,8 +1,16 @@
+---
+const { margin = "5pt" } = Astro.props;
+---
+
 <span class="separator">•</span>
 
-<style>
+<style
+  define:vars={{
+    margin: `${margin}`,
+  }}
+>
   .separator {
     font-size: 10pt;
-    margin-inline: 5pt;
+    margin-inline: var(--margin);
   }
 </style>
