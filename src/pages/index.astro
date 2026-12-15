@@ -1,21 +1,16 @@
 ---
 import "../styles/global.css";
 import Background from "../components/Background.astro";
+import LargeTextSeparator from "../components/LargeTextSeparator.astro";
 import MediumTextSeparator from "../components/MediumTextSeparator.astro";
 import SmallTextSeparator from "../components/SmallTextSeparator.astro";
 import Layout from "../layouts/Layout.astro";
 import Typewriter from "../components/Typewriter.astro";
-import Navigation from "../components/Navigation.astro";
 
-import icon_github_b from "../assets/logos/github-b.svg";
 import icon_github_w from "../assets/logos/github-w.svg";
-import icon_linkedin_b from "../assets/logos/linkedin-b.svg";
 import icon_linkedin_w from "../assets/logos/linkedin-w.svg";
-import icon_orcid_b from "../assets/logos/orcid-b.svg";
 import icon_orcid_w from "../assets/logos/orcid-w.svg";
-import icon_itchio_b from "../assets/logos/itchio-b.svg";
 import icon_itchio_w from "../assets/logos/itchio-w.svg";
-import icon_location_b from "../assets/location-b.svg";
 import icon_location_w from "../assets/location-w.svg";
 ---
 
@@ -34,9 +29,18 @@ import icon_location_w from "../assets/location-w.svg";
       <div id="desc-container">
         <h1 id="desc-subtitle">
           R&D engineer
-          <MediumTextSeparator />
+          <LargeTextSeparator />
           MSc in Electrical Engineering
         </h1>
+        <div id="desc-pages">
+          <div class="index">
+            <a href="experience" class="nav-item" data-hide="banner">Experience</a>
+            <MediumTextSeparator />
+            <a href="projects" class="nav-item" data-hide="banner">Projects</a>
+            <MediumTextSeparator />
+            <a href="education" class="nav-item" data-hide="banner">Education</a>
+          </div>
+        </div>
         <p id="desc-short">
           Expert in Bayesian estimation, machine learning and information theory
           applied to fault detection and prognostics.
@@ -62,6 +66,39 @@ import icon_location_w from "../assets/location-w.svg";
     </banner>
   </div>
 </Layout>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".nav-item").forEach((link) => {
+    const targetId = link.dataset.hide;
+
+    if (!targetId) {
+      return;
+    }
+
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+
+      const target = document.getElementById(targetId);
+
+      if (!target) {
+        return;
+      }
+
+      target.addEventListener("transitionend", (end) => {
+        if (end.target === target) {
+          target.classList.add("is-hidden");
+          const href = link.getAttribute("href");
+          if (href) {
+            window.location.href = href;
+          }
+        }
+      });
+
+      target.classList.add("is-fading");
+    });
+  });
+</script>
 
 <style>
   #namecard-container {
@@ -98,6 +135,16 @@ import icon_location_w from "../assets/location-w.svg";
     padding: 2%;
   }
 
+  #banner.is-hidden {
+    display: none;
+  }
+
+  #banner.is-fading {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.1s ease;
+  }
+
   #desc-container {
     display: flex;
     flex-direction: column;
@@ -114,12 +161,13 @@ import icon_location_w from "../assets/location-w.svg";
     text-align: center;
     /* font-size: 24pt; */
     font-size: clamp(16pt, 5vw, 24pt);
+    margin-bottom: 0px;
   }
 
   #desc-short {
     text-align: center;
     font-size: 12pt;
-    margin-bottom: 70px;
+    margin-bottom: 30px;
   }
 
   #desc-socials {
@@ -127,6 +175,7 @@ import icon_location_w from "../assets/location-w.svg";
     flex-direction: row;
     align-items: center;
     height: 10px;
+    margin-top: 40px;
   }
 
   .logo {
@@ -134,10 +183,41 @@ import icon_location_w from "../assets/location-w.svg";
     margin: 10px;
   }
 
+  .logo:hover {
+    height: 34px;
+    margin: 8px;
+    transition: all 0.1s;
+  }
+
   #container {
     display: flex;
     align-items: center;
     min-height: 100svh;
+  }
+
+  .index {
+    flex: 100%;
+    text-align: center;
+    font-size: 16pt;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  a.nav-item {
+    text-decoration: none;
+    color: white;
+  }
+
+  .nav-item {
+    display: inline;
+  }
+
+  .nav-item:hover {
+    font-weight: bold;
+    transition: font-weight 0.1s;
+    cursor: pointer;
   }
 
   @media (max-width: 768px) {
