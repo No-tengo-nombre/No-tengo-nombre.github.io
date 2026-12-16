@@ -7,6 +7,7 @@ import ExperienceLocation from "../components/ExperienceLocation.astro";
 import ExperienceRole from "../components/ExperienceRole.astro";
 
 import icon_web_w from "../assets/web-w.svg";
+import icon_linkedin_w from "../assets/logos/linkedin-w.svg";
 import icon_github_w from "../assets/logos/github-w.svg";
 ---
 
@@ -15,75 +16,102 @@ import icon_github_w from "../assets/logos/github-w.svg";
     <div id="container">
       <h1 id="title">Experience</h1>
       <ul>
-        <ExperienceLocation workplace="AC3E">
-          <div slot="workplace-links">
-            <a href="https://github.com/No-tengo-nombre">
-              <img class="logo" src={icon_github_w.src} height=20px alt="GitHub" />
+        <ExperienceLocation workplace="AC3E" tooltip="Advanced Center for Electrical and Electronic Engineering">
+          <div class="workplace-links" slot="workplace-links">
+            <a class="logo-link" href="https://ac3e.usm.cl">
+              <img class="logo" src={icon_web_w.src} alt="Website" />
+            </a>
+            <a class="logo-link" href="https://linkedin.com/company/centroac3e">
+              <img class="logo" src={icon_linkedin_w.src} alt="LinkedIn" />
             </a>
           </div>
           <ExperienceRole role="R&D engineer" date="March 2026 – November 2026">
-            <p>
-              Worked as an R&D engineer
-              Worked as an R&D engineer
-              Worked as an R&D engineer
-              Worked as an R&D engineer
-              Worked as an R&D engineer
-              Worked as an R&D engineer
-            </p>
+            <em>Developed state of health indicators</em> for predictive
+            maintenance schemes in front-end loaders, <em>leading</em> the
+            analysis of the implement and hydraulic system.
           </ExperienceRole>
-          <ExperienceRole role="Data scientist" date="April 2025 – February 2026">
-            <p>
-              Worked as a data scientist
-              Worked as a data scientist
-              Worked as a data scientist
-              Worked as a data scientist
-              Worked as a data scientist
-              Worked as a data scientist
-            </p>
+          <ExperienceRole
+            role="Data scientist"
+            date="April 2025 – February 2026"
+          >
+            <em>Trained and implemented models</em> based in information theory
+            and model drift to generate data-driven degradation indicators for
+            diagnosis and failure prognosis of front-end loaders.
           </ExperienceRole>
         </ExperienceLocation>
 
-        <ExperienceLocation workplace="CASE">
-          <div slot="workplace-links">
-            <a href="https://github.com/No-tengo-nombre">
-              <img class="logo" src={icon_github_w.src} height=20px alt="GitHub" />
+        <ExperienceLocation workplace="CASE" tooltip="Center for Sustainable Acceleration of Electromobility (Centro de Aceleración Sostenible de la Electromovilidad)">
+          <div class="workplace-links" slot="workplace-links">
+            <a
+              class="logo-link"
+              href="https://www.linkedin.com/company/centro-de-aceleraci%C3%B3n-sostenible-de-electromovilidad/"
+            >
+              <img class="logo" src={icon_linkedin_w.src} alt="LinkedIn" />
             </a>
           </div>
           <ExperienceRole role="Researcher" date="March 2023 – February 2026">
-            <p>
-              Worked as a researcher
-            </p>
+            <div id="case-researcher">
+              Led research projects around:
+              <li>
+                <em>Dimensioning of charge infrastructure</em> for electric
+                vehicles and fleet management
+              </li>
+              <li>
+                <em>State of health estimation</em> for lithium-ion batteries
+                using Electrochemical Impedance Spectroscopy (EIS)
+              </li>
+              <li>
+                <em>
+                  Modelling of thermal effects on electrical behavior and
+                  degradation
+                </em>{" "}
+                of lithium-ion batteries
+              </li>
+              <div id="case-researcher-publications">
+                <em>
+                  See also{" "}
+                  <a class="internal-link" href="/publications/">
+                    Publications
+                  </a>
+                </em>
+              </div>
+            </div>
           </ExperienceRole>
-          <ExperienceRole role="Research intern" date="January 2023 – March 2023">
-            <p>
-              Worked as a research intern
-            </p>
+          <ExperienceRole
+            role="Research intern"
+            date="January 2023 – March 2023"
+          >
+            Researched the dimensioning of charge infrastructure to evaluate the
+            implementatino of electric haul trucks in the mining operation.
           </ExperienceRole>
         </ExperienceLocation>
 
         <ExperienceLocation workplace="University of Chile">
-          <div slot="workplace-links">
-            <a href="https://github.com/No-tengo-nombre">
-              <img class="logo" src={icon_web_w.src} height=20px alt="Website" />
+          <div class="workplace-links" slot="workplace-links">
+            <a class="logo-link" href="https://uchile.cl/">
+              <img class="logo" src={icon_web_w.src} alt="Website" />
+            </a>
+            <a class="logo-link" href="https://linkedin.com/school/uchile/">
+              <img class="logo" src={icon_linkedin_w.src} alt="LinkedIn" />
             </a>
           </div>
-          <ExperienceRole role="Professor" date="March 2026 – " current>
-            <ul>
-              <li>EL3104 Probability and Stochastic Processes</li>
-            </ul>
+          <ExperienceRole role="Professor" date="March 2027 – " current>
+            <li>EL3104 Probability and Stochastic Processes</li>
           </ExperienceRole>
-          <ExperienceRole role="Auxiliary professor" date="March 2022 – July 2025">
-            <ul>
-              <li>EL3104 Probability and Stochastic Processes</li>
-              <li>EL3203 Signal Analysis</li>
-              <li>EL3204 Dynamical System Analysis and Estimation</li>
-            </ul>
+          <ExperienceRole
+            role="Auxiliary professor"
+            date="March 2022 – July 2025"
+          >
+            <li>EL3104 Probability and Stochastic Processes</li>
+            <li>EL3203 Signal Analysis</li>
+            <li>EL3204 Dynamical System Analysis and Estimation</li>
           </ExperienceRole>
-          <ExperienceRole role="Teaching assistant" date="April 2024 – December 2024">
-            <ul>
-              <li>EL3102 Digital Systems</li>
-              <li>EL4112 Telecommunication Principles</li>
-            </ul>
+          <ExperienceRole
+            role="Teaching assistant"
+            date="April 2024 – December 2024"
+          >
+            <li>EL3102 Digital Systems</li>
+            <li>EL4112 Telecommunication Principles</li>
           </ExperienceRole>
         </ExperienceLocation>
       </ul>
@@ -91,24 +119,66 @@ import icon_github_w from "../assets/logos/github-w.svg";
   </ContentPage>
 </ContentPageLayout>
 
-
 <style>
   #container {
     display: flex;
     flex-direction: row;
+    overflow: clip;
   }
 
   #container h1 {
-    width: 40%;
+    width: 300pt;
     text-align: center;
   }
 
   #title {
     font-family: "La Belle Aurore", cursive;
-    font-size: 48pt;
+    font-size: 54pt;
+    position: sticky;
+    top: 13vh;
+    align-self: flex-start;
   }
 
   #container ul {
     width: 100%;
+  }
+
+  #case-researcher li {
+    margin-left: 20px;
+  }
+
+  .logo {
+    display: block;
+    height: 16px;
+  }
+
+  .logo-link {
+    display: flex;
+    align-items: center;
+  }
+
+  .workplace-links {
+    display: flex;
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  #case-researcher-publications {
+    margin-top: 10px;
+  }
+
+  @media (max-width: 900px) {
+    #container h1#title {
+      rotate: -90deg;
+      margin-top: 250px;
+      width: 40pt;
+      top: 42vh;
+      left: 5vh;
+    }
+  }
+
+  a.internal-link {
+    text-decoration: underline;
+    color: white;
   }
 </style>
