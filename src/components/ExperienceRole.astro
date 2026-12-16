@@ -1,0 +1,75 @@
+---
+import SmallTextSeparator from "../components/SmallTextSeparator.astro";
+
+const { role, date, current = false } = Astro.props;
+---
+
+<div class="workplace-role-container">
+  <div class="workplace-role-date-container">
+    <h3 class="workplace-role">{role}</h3>
+    <div id="small-separator">
+      <SmallTextSeparator />
+    </div>
+    <hr class="separator" />
+    <h4 class="workplace-date">{date}{current && <em>current</em>}</h4>
+  </div>
+  <div class="workplace-role-description">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .workplace-role-container {
+    margin-top: 0%;
+    margin-bottom: 0%;
+  }
+
+  .workplace-role-date-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    margin-top: 0%;
+    margin-bottom: 0%;
+  }
+
+  .workplace-role-date-container > .separator {
+    flex: 1 0 2em;
+    align-self: center;
+    border: 0;
+    border-bottom: 1px dotted white;
+    margin: 0;
+    margin-left: 1em;
+    margin-right: 1em;
+  }
+
+  .workplace-date {
+    font-weight: 100;
+  }
+
+  .workplace-role-description {
+    margin-left: 20px;
+  }
+
+  #small-separator {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .workplace-role-date-container {
+      flex-direction: row;
+      margin-top: 20px;
+    }
+
+    .workplace-role-date-container > .separator {
+      display: none;
+    }
+
+    .workplace-date {
+      font-size: 10pt;
+    }
+
+    #small-separator {
+      display: block;
+    }
+  }
+</style>

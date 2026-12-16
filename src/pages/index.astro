@@ -1,153 +1,240 @@
 ---
 import "../styles/global.css";
-import Background from '../components/Background.astro';
-import MediumTextSeparator from '../components/MediumTextSeparator.astro';
-import SmallTextSeparator from '../components/SmallTextSeparator.astro';
-import Layout from '../layouts/Layout.astro';
+import Banner from "../components/Banner.astro";
+import LargeTextSeparator from "../components/LargeTextSeparator.astro";
+import MediumTextSeparator from "../components/MediumTextSeparator.astro";
+import SmallTextSeparator from "../components/SmallTextSeparator.astro";
+import HomeLayout from "../layouts/HomeLayout.astro";
 import Typewriter from "../components/Typewriter.astro";
 
-import icon_github_b from "../assets/logos/github-b.svg";
 import icon_github_w from "../assets/logos/github-w.svg";
-import icon_linkedin_b from "../assets/logos/linkedin-b.svg";
 import icon_linkedin_w from "../assets/logos/linkedin-w.svg";
-import icon_orcid_b from "../assets/logos/orcid-b.svg";
 import icon_orcid_w from "../assets/logos/orcid-w.svg";
-import icon_itchio_b from "../assets/logos/itchio-b.svg";
 import icon_itchio_w from "../assets/logos/itchio-w.svg";
-import icon_location_b from "../assets/location-b.svg";
 import icon_location_w from "../assets/location-w.svg";
 ---
 
-<Layout>
-    <Background />
-    <div id="container">
-        <banner class="glass dark-transparent-bg" id="banner">
-            <div id="namecard-container">
-                <Typewriter text="Cristóbal Allendes" />
-                <div id="namecard-location">
-                    <img src={icon_location_w.src} id="location-logo" alt="Location"/>
-                    <p>Santiago, Chile</p>
-                </div>
-            </div>
-            <div id="desc-container">
-                <h1 id="desc-subtitle">
-                    R&D engineer
-                    <MediumTextSeparator />
-                    MSc in Electrical Engineering
-                </h1>
-                <p id="desc-short">
-                Expert in Bayesian estimation, machine learning and information theory applied to fault detection and prognostics.
-                </p>
-                <div id="desc-socials">
-                    <a href="https://github.com/No-tengo-nombre"><img class="logo" src={icon_github_w.src} alt="GitHub"/></a>
-                    <SmallTextSeparator />
-                    <a href="https://no-tengo-nombre.itch.io/"><img class="logo" src={icon_itchio_w.src} alt="itch.io"/></a>
-                    <SmallTextSeparator />
-                    <a href="https://www.linkedin.com/in/cristobal-allendes-molina/"><img class="logo" src={icon_linkedin_w.src} alt="LinkedIn"/></a>
-                    <SmallTextSeparator />
-                    <a href="https://orcid.org/0009-0009-6189-2368"><img class="logo" src={icon_orcid_w.src} alt="OrcID"/></a>
-                </div>
-            </div>
-        </banner>
-    </div>
-</Layout>
+<HomeLayout>
+  <div id="container">
+    <Banner>
+      <div id="namecard-container">
+        <Typewriter text="Cristóbal Allendes" />
+        <div id="namecard-location">
+          <img src={icon_location_w.src} id="location-logo" alt="Location" />
+          <p>Santiago, Chile</p>
+        </div>
+      </div>
+      <div id="desc-container">
+        <h1 id="desc-subtitle">
+          R&D engineer
+          <LargeTextSeparator />
+          MSc in Electrical Engineering
+        </h1>
+        <div id="desc-pages">
+          <div class="index">
+            <a href="/experience/" class="nav-item" data-hide="banner">Experience</a>
+            <MediumTextSeparator />
+            <a href="/projects/" class="nav-item" data-hide="banner">Projects</a>
+            <MediumTextSeparator />
+            <a href="/education/" class="nav-item" data-hide="banner">Education</a>
+          </div>
+        </div>
+        <p id="desc-short">
+          Expert in Bayesian estimation, machine learning and information theory
+          applied to fault detection and prognostics.
+        </p>
+        <div id="desc-socials">
+          <a href="https://github.com/No-tengo-nombre">
+            <img class="logo" src={icon_github_w.src} alt="GitHub" />
+          </a>
+          <SmallTextSeparator />
+          <a href="https://no-tengo-nombre.itch.io/">
+            <img class="logo" src={icon_itchio_w.src} alt="itch.io" />
+          </a>
+          <SmallTextSeparator />
+          <a href="https://www.linkedin.com/in/cristobal-allendes-molina/">
+            <img class="logo" src={icon_linkedin_w.src} alt="LinkedIn" />
+          </a>
+          <SmallTextSeparator />
+          <a href="https://orcid.org/0009-0009-6189-2368">
+            <img class="logo" src={icon_orcid_w.src} alt="OrcID" />
+          </a>
+        </div>
+      </div>
+    </Banner>
+  </div>
+</HomeLayout>
 
+<script>
+  document.querySelectorAll<HTMLElement>(".nav-item").forEach((link) => {
+    const targetId = link.dataset.hide;
+
+    if (!targetId) {
+      return;
+    }
+
+    link.addEventListener("click", (event) => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return;
+      event.preventDefault();
+
+      const target = document.getElementById(targetId);
+
+      if (!target) {
+        return;
+      }
+
+      target.addEventListener("transitionend", (end) => {
+        if (end.target === target) {
+          target.classList.add("is-hidden");
+          const href = link.getAttribute("href");
+          if (href) {
+            window.location.href = href;
+          }
+        }
+      });
+
+      target.classList.add("is-fading");
+    });
+  });
+</script>
 
 <style>
+  #namecard-container {
+    width: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #namecard-location {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  #location-logo {
+    height: 20px;
+    margin-right: 10px;
+  }
+
+  #namecard {
+    /* font-family: 'Edu NSW ACT Cursive Variable', cursive; */
+    font-family: "La Belle Aurore", cursive;
+    font-size: 64pt;
+    text-align: center;
+  }
+
+  /* #banner { */
+  /*   display: flex; */
+  /*   flex-direction: row; */
+  /*   align-items: center; */
+  /*   height: 30%; */
+  /*   padding: 2%; */
+  /* } */
+
+  /* #banner.is-hidden { */
+  /*   display: none; */
+  /* } */
+
+  /* #banner.is-fading { */
+  /*   opacity: 0; */
+  /*   pointer-events: none; */
+  /*   transition: opacity 0.1s ease; */
+  /* } */
+
+  #desc-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #desc-subtitle {
+    /* display: flex; */
+    /* flex-direction: row; */
+    /* align-items: center; */
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    /* font-size: 24pt; */
+    font-size: clamp(16pt, 5vw, 24pt);
+    margin-bottom: 0px;
+  }
+
+  #desc-short {
+    text-align: center;
+    font-size: 12pt;
+    margin-bottom: 30px;
+  }
+
+  #desc-socials {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    height: 10px;
+    margin-top: 40px;
+  }
+
+  .logo {
+    height: 30px;
+    margin: 10px;
+  }
+
+  .logo:hover {
+    height: 34px;
+    margin: 8px;
+    transition: all 0.1s;
+  }
+
+  #container {
+    display: flex;
+    align-items: center;
+    min-height: 100svh;
+  }
+
+  .index {
+    flex: 100%;
+    text-align: center;
+    font-size: 16pt;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  a.nav-item {
+    text-decoration: none;
+    color: white;
+  }
+
+  .nav-item {
+    display: inline;
+  }
+
+  .nav-item:hover {
+    font-weight: bold;
+    transition: font-weight 0.1s;
+    cursor: pointer;
+  }
+
+  @media (max-width: 768px) {
+    /* #banner { */
+    /*   flex-direction: column; */
+    /*   height: auto; */
+    /*   padding: 24px 6%; */
+    /*   gap: 8px; */
+    /* } */
+
     #namecard-container {
-        width: 50%;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-    }
-
-    #namecard-location {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-    }
-
-    #location-logo {
-        height: 20px;
-        margin-right: 10px;
-    }
-
-    #namecard {
-        /* font-family: 'Edu NSW ACT Cursive Variable', cursive; */
-        font-family: 'La Belle Aurore', cursive;
-        font-size: 64pt;
-        font-weight: 500;
-        text-align: center;
-    }
-
-    #banner {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        height: 30%;
-        padding: 2%;
-    }
-
-    #desc-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-    }
-
-    #desc-subtitle {
-        /* display: flex; */
-        /* flex-direction: row; */
-        /* align-items: center; */
-        flex-wrap: wrap;
-        justify-content: center;
-        text-align: center;
-        /* font-size: 24pt; */
-        font-size: clamp(16pt, 5vw, 24pt);
+      width: 100%;
     }
 
     #desc-short {
-        text-align: center;
-        font-size: 12pt;
-        margin-bottom: 70px;
+      margin-bottom: 16px;
     }
 
     #desc-socials {
-        display: flex;
-        flex-direction: row;
-        align-items: center;
-        height: 10px
+      height: auto;
     }
-
-    .logo {
-        height: 30px;
-        margin: 10px;
-    }
-
-    #container {
-        display: flex;
-        align-items: center;
-        min-height: 100svh;
-    }
-
-    @media (max-width: 768px) {
-        #banner {
-            flex-direction: column;
-            height: auto;
-            padding: 24px 6%;
-            gap: 8px;
-        }
-
-        #namecard-container {
-            width: 100%;
-        }
-
-        #desc-short {
-            margin-bottom: 16px;
-        }
-
-        #desc-socials {
-            height: auto;
-        }
-    }
+  }
 </style>

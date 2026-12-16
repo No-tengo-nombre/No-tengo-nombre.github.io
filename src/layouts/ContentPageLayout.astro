@@ -1,0 +1,36 @@
+---
+import "@fontsource-variable/edu-nsw-act-cursive";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource/la-belle-aurore";
+
+import Navigation from "../components/Navigation.astro";
+import Background from "../components/Background.astro";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="darkreader-lock" />
+    <title>Cristóbal Allendes</title>
+  </head>
+  <body>
+    <Navigation />
+    <Background />
+    <slot />
+  </body>
+</html>
+
+<style>
+  html,
+  body {
+    margin: 0;
+    width: 100%;
+    min-height: 100%;
+    display: flow-root;
+  }
+</style>

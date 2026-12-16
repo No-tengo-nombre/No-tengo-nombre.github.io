@@ -3,1370 +3,1834 @@ const rand = (min, max) => min + Math.random() * (max - min);
 
 // Seeded random, so the clouds keep the same shape on every build.
 const seeded = (start) => {
-    let seed = start;
+  let seed = start;
 
-    return () => {
-        seed = (seed + 0x6d2b79f5) | 0;
-        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-    };
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 };
 
 // ---------- fireflies and stars ----------
 
 const flies = Array.from({ length: 20 }, () => ({
-    x: rand(0, 100),
-    y: rand(40, 100),
-    delay: rand(0, 8),
-    duration: rand(6, 12),
+  x: rand(0, 100),
+  y: rand(40, 100),
+  delay: rand(0, 8),
+  duration: rand(6, 12),
 }));
 
 const tinyStars = Array.from({ length: 1000 }, () => ({
-    x: rand(0, 100),
-    y: rand(0, 60),
-    size: rand(0.5, 1.5),
-    delay: rand(0, 6),
-    duration: rand(2, 6),
+  x: rand(0, 100),
+  y: rand(0, 60),
+  size: rand(0.5, 1.5),
+  delay: rand(0, 6),
+  duration: rand(2, 6),
+}));
+
+const starGroups = Array.from({ length: 8 }, (_, g) => ({
+  delay: rand(0, 6),
+  duration: rand(3, 7),
+  stars: tinyStars.filter((_, i) => i % 8 === g),
 }));
 
 const bigStars = Array.from({ length: 7 }, () => ({
-    x: rand(3, 97),
-    y: rand(3, 45),
-    size: rand(10, 18),
-    delay: rand(0, 8),
-    duration: rand(4, 8),
+  x: rand(3, 97),
+  y: rand(3, 45),
+  size: rand(10, 18),
+  delay: rand(0, 8),
+  duration: rand(4, 8),
 }));
 
 const shootingStars = Array.from({ length: 20 }, () => ({
-    x: rand(0, 65),
-    y: rand(0, 30),
-    angle: rand(25, 40),
-    length: rand(120, 220),
-    travel: rand(250, 450),
-    delay: rand(0, 20),
-    duration: rand(9, 18),
+  x: rand(0, 65),
+  y: rand(0, 30),
+  angle: rand(25, 40),
+  length: rand(120, 220),
+  travel: rand(250, 450),
+  delay: rand(0, 20),
+  duration: rand(9, 18),
 }));
 
 // ---------- clouds (coordinates are pixels of the 3840x2160 image) ----------
 
 // One cumulus: a dome of overlapping puffs, bigger at the base.
 const cumulus = ({ seed, cx, base, width, height, count, squash = 1 }) => {
-    const r = seeded(seed);
+  const r = seeded(seed);
 
-    return Array.from({ length: count }, () => {
-        const u = r() * 2 - 1;
-        const dome = Math.pow(1 - u * u, 0.6);
-        const lift = Math.pow(r(), 0.8) * dome;
-        const size = width * (0.05 + 0.08 * (1 - lift * 0.6)) * (0.7 + r() * 0.6);
+  return Array.from({ length: count }, () => {
+    const u = r() * 2 - 1;
+    const dome = Math.pow(1 - u * u, 0.6);
+    const lift = Math.pow(r(), 0.8) * dome;
+    const size = width * (0.05 + 0.08 * (1 - lift * 0.6)) * (0.7 + r() * 0.6);
 
-        return {
-            x: cx + u * width * 0.5,
-            y: base - lift * (height - size) - size * 0.3,
-            rx: size,
-            ry: size * squash,
-        };
-    });
+    return {
+      x: cx + u * width * 0.5,
+      y: base - lift * (height - size) - size * 0.3,
+      rx: size,
+      ry: size * squash,
+    };
+  });
 };
 
 // A row of small cumulus humps sitting on the horizon.
 const bank = ({ seed, from, to, base, minH, maxH }) => {
-    const r = seeded(seed);
-    const humps = Math.round((to - from) / 260);
+  const r = seeded(seed);
+  const humps = Math.round((to - from) / 260);
 
-    return Array.from({ length: humps }, (_, i) => cumulus({
-        seed: seed * 31 + i,
-        cx: from + ((i + r()) * (to - from)) / humps,
-        base,
-        width: 380 + r() * 260,
-        height: minH + r() * (maxH - minH),
-        count: 18,
-        squash: 0.75,
-    })).flat();
+  return Array.from({ length: humps }, (_, i) =>
+    cumulus({
+      seed: seed * 31 + i,
+      cx: from + ((i + r()) * (to - from)) / humps,
+      base,
+      width: 380 + r() * 260,
+      height: minH + r() * (maxH - minH),
+      count: 18,
+      squash: 0.75,
+    }),
+  ).flat();
 };
 
 // Loose clumps of flat blobs, for the high dark clouds and the thin wisps.
 const clumps = ({ seed, spots, size, squash }) => {
-    const r = seeded(seed);
+  const r = seeded(seed);
 
-    return spots.flatMap((spot) => Array.from({ length: 16 }, () => {
-        const rx = size * (0.6 + r() * 0.8);
+  return spots.flatMap((spot) =>
+    Array.from({ length: 16 }, () => {
+      const rx = size * (0.6 + r() * 0.8);
 
-        return {
-            x: spot.x + (r() - 0.5) * spot.w,
-            y: spot.y + (r() - 0.5) * spot.w * 0.12,
-            rx,
-            ry: rx * squash,
-        };
-    }));
+      return {
+        x: spot.x + (r() - 0.5) * spot.w,
+        y: spot.y + (r() - 0.5) * spot.w * 0.12,
+        rx,
+        ry: rx * squash,
+      };
+    }),
+  );
 };
 
-const stops = (...list) => list.map((s) => ({ at: s.at, color: s.color, alpha: s.alpha ?? 1 }));
+const stops = (...list) =>
+  list.map((s) => ({ at: s.at, color: s.color, alpha: s.alpha ?? 1 }));
 
 // fill: vertical colour of the whole cloud. light/shadow: soft radial glows inside it,
 // placed as fractions of the cloud's box. halo: a blurred copy behind it.
 const looks = {
-    haze: {
-        fill: stops({ at: 0, color: "#ffa7b2", alpha: 0 }, { at: 0.5, color: "#ff9fae", alpha: 0.55 }, { at: 1, color: "#f08aa8", alpha: 0 }),
-        edge: "edge-blur",
-        opacity: 1,
-    },
-    far: {
-        fill: stops(
-            { at: 0, color: "#c98aa6" },
-            { at: 0.3, color: "#4f5ea8" },
-            { at: 1, color: "#2f4291" },
-        ),
-        edge: "edge-billow",
-        opacity: 0.95,
-    },
-    tower: {
-        fill: stops(
-            { at: 0, color: "#ffbb8c" },
-            { at: 0.3, color: "#f9a07f" },
-            { at: 0.55, color: "#ec8b95" },
-            { at: 0.75, color: "#a98abf" },
-            { at: 0.92, color: "#6f86d0", alpha: 0.6 },
-            { at: 1, color: "#5f7fd0", alpha: 0 },
-        ),
-        light: { x: 0.3, y: 0.22, r: 0.45, color: "#ffc89a", alpha: 0.55 },
-        shadow: { x: 0.92, y: 0.7, r: 0.55, color: "#5a76c8", alpha: 0.8 },
-        halo: { color: "#86a3e4", alpha: 0.4 },
-        edge: "edge-billow",
-        opacity: 1,
-    },
-    bank: {
-        fill: stops(
-            { at: 0, color: "#f6a0a4" },
-            { at: 0.14, color: "#d08ca8" },
-            { at: 0.32, color: "#6c74bf" },
-            { at: 0.6, color: "#3a4c9e" },
-            { at: 1, color: "#2c3f8e" },
-        ),
-        shadow: { x: 0.55, y: 0.9, r: 0.6, color: "#24377f", alpha: 0.6 },
-        edge: "edge-billow",
-        opacity: 1,
-    },
-    wisp: {
-        fill: stops({ at: 0, color: "#7d9be0" }, { at: 1, color: "#5f80d6" }),
-        edge: "edge-ragged",
-        opacity: 0.35,
-    },
-    high: {
-        fill: stops({ at: 0, color: "#344b99" }, { at: 1, color: "#2a3d88" }),
-        light: { x: 0.2, y: 0.1, r: 0.6, color: "#4e66b8", alpha: 0.5 },
-        edge: "edge-ragged",
-        opacity: 0.88,
-    },
+  haze: {
+    fill: stops(
+      { at: 0, color: "#ffa7b2", alpha: 0 },
+      { at: 0.5, color: "#ff9fae", alpha: 0.55 },
+      { at: 1, color: "#f08aa8", alpha: 0 },
+    ),
+    edge: "edge-blur",
+    opacity: 1,
+  },
+  far: {
+    fill: stops(
+      { at: 0, color: "#c98aa6" },
+      { at: 0.3, color: "#4f5ea8" },
+      { at: 1, color: "#2f4291" },
+    ),
+    edge: "edge-billow",
+    opacity: 0.95,
+  },
+  tower: {
+    fill: stops(
+      { at: 0, color: "#ffbb8c" },
+      { at: 0.3, color: "#f9a07f" },
+      { at: 0.55, color: "#ec8b95" },
+      { at: 0.75, color: "#a98abf" },
+      { at: 0.92, color: "#6f86d0", alpha: 0.6 },
+      { at: 1, color: "#5f7fd0", alpha: 0 },
+    ),
+    light: { x: 0.3, y: 0.22, r: 0.45, color: "#ffc89a", alpha: 0.55 },
+    shadow: { x: 0.92, y: 0.7, r: 0.55, color: "#5a76c8", alpha: 0.8 },
+    halo: { color: "#86a3e4", alpha: 0.4 },
+    edge: "edge-billow",
+    opacity: 1,
+  },
+  bank: {
+    fill: stops(
+      { at: 0, color: "#f6a0a4" },
+      { at: 0.14, color: "#d08ca8" },
+      { at: 0.32, color: "#6c74bf" },
+      { at: 0.6, color: "#3a4c9e" },
+      { at: 1, color: "#2c3f8e" },
+    ),
+    shadow: { x: 0.55, y: 0.9, r: 0.6, color: "#24377f", alpha: 0.6 },
+    edge: "edge-billow",
+    opacity: 1,
+  },
+  wisp: {
+    fill: stops({ at: 0, color: "#7d9be0" }, { at: 1, color: "#5f80d6" }),
+    edge: "edge-ragged",
+    opacity: 0.35,
+  },
+  high: {
+    fill: stops({ at: 0, color: "#344b99" }, { at: 1, color: "#2a3d88" }),
+    light: { x: 0.2, y: 0.1, r: 0.6, color: "#4e66b8", alpha: 0.5 },
+    edge: "edge-ragged",
+    opacity: 0.88,
+  },
 };
 
 const variant = (id, puffs, look) => {
-    const left = Math.min(...puffs.map((p) => p.x - p.rx)) - 120;
-    const right = Math.max(...puffs.map((p) => p.x + p.rx)) + 120;
-    const top = Math.min(...puffs.map((p) => p.y - p.ry)) - 120;
-    const base = Math.max(...puffs.map((p) => p.y + p.ry)) + 60;
-    const glow = (g) => g && {
-        ...g,
-        cx: left + g.x * (right - left),
-        cy: top + g.y * (base - top),
-        radius: g.r * (right - left),
+  const left = Math.min(...puffs.map((p) => p.x - p.rx)) - 120;
+  const right = Math.max(...puffs.map((p) => p.x + p.rx)) + 120;
+  const top = Math.min(...puffs.map((p) => p.y - p.ry)) - 120;
+  const base = Math.max(...puffs.map((p) => p.y + p.ry)) + 60;
+  const glow = (g) =>
+    g && {
+      ...g,
+      cx: left + g.x * (right - left),
+      cy: top + g.y * (base - top),
+      radius: g.r * (right - left),
     };
 
-    return {
-        ...look,
-        id,
-        puffs,
-        left,
-        top,
-        base,
-        width: right - left,
-        height: base - top,
-        light: glow(look.light),
-        shadow: glow(look.shadow),
-    };
+  return {
+    ...look,
+    id,
+    puffs,
+    left,
+    top,
+    base,
+    width: right - left,
+    height: base - top,
+    light: glow(look.light),
+    shadow: glow(look.shadow),
+  };
 };
 
 // Back to front. Each layer has two variants that take turns drifting across.
 const cloudLayers = Array.of(
-    {
-        name: "haze",
-        variants: Array.of(
-            variant("haze-a", Array.of(
-                { x: 500, y: 1180, rx: 900, ry: 70 },
-                { x: 1100, y: 1270, rx: 1100, ry: 55 },
-                { x: 300, y: 1020, rx: 600, ry: 40 },
-                { x: 2700, y: 1150, rx: 800, ry: 45 },
-            ), looks.haze),
-            variant("haze-b", Array.of(
-                { x: 800, y: 1220, rx: 1000, ry: 65 },
-                { x: 200, y: 1300, rx: 700, ry: 50 },
-                { x: 1500, y: 1080, rx: 700, ry: 35 },
-                { x: 3200, y: 1230, rx: 900, ry: 50 },
-            ), looks.haze),
+  {
+    name: "haze",
+    variants: Array.of(
+      variant(
+        "haze-a",
+        Array.of(
+          { x: 500, y: 1180, rx: 900, ry: 70 },
+          { x: 1100, y: 1270, rx: 1100, ry: 55 },
+          { x: 300, y: 1020, rx: 600, ry: 40 },
+          { x: 2700, y: 1150, rx: 800, ry: 45 },
         ),
-    },
-    {
-        name: "far",
-        variants: Array.of(
-            variant("far-a", bank({ seed: 3, from: -200, to: 4000, base: 1440, minH: 40, maxH: 120 }), looks.far),
-            variant("far-b", bank({ seed: 5, from: -200, to: 4000, base: 1440, minH: 50, maxH: 140 }), looks.far),
+        looks.haze,
+      ),
+      variant(
+        "haze-b",
+        Array.of(
+          { x: 800, y: 1220, rx: 1000, ry: 65 },
+          { x: 200, y: 1300, rx: 700, ry: 50 },
+          { x: 1500, y: 1080, rx: 700, ry: 35 },
+          { x: 3200, y: 1230, rx: 900, ry: 50 },
         ),
-    },
-    {
-        name: "towers",
-        variants: Array.of(
-            variant("tower-a", Array.of(
-                ...cumulus({ seed: 11, cx: 2050, base: 1250, width: 820, height: 700, count: 90 }),
-                ...cumulus({ seed: 13, cx: 2550, base: 1250, width: 760, height: 330, count: 40 }),
-            ), looks.tower),
-            variant("tower-b", Array.of(
-                ...cumulus({ seed: 23, cx: 1750, base: 1250, width: 760, height: 620, count: 70 }),
-                ...cumulus({ seed: 29, cx: 2250, base: 1250, width: 700, height: 500, count: 60 }),
-                ...cumulus({ seed: 31, cx: 2700, base: 1250, width: 600, height: 260, count: 30 }),
-            ), looks.tower),
+        looks.haze,
+      ),
+    ),
+  },
+  {
+    name: "far",
+    variants: Array.of(
+      variant(
+        "far-a",
+        bank({
+          seed: 3,
+          from: -200,
+          to: 4000,
+          base: 1440,
+          minH: 40,
+          maxH: 120,
+        }),
+        looks.far,
+      ),
+      variant(
+        "far-b",
+        bank({
+          seed: 5,
+          from: -200,
+          to: 4000,
+          base: 1440,
+          minH: 50,
+          maxH: 140,
+        }),
+        looks.far,
+      ),
+    ),
+  },
+  {
+    name: "towers",
+    variants: Array.of(
+      variant(
+        "tower-a",
+        Array.of(
+          ...cumulus({
+            seed: 11,
+            cx: 2050,
+            base: 1250,
+            width: 820,
+            height: 700,
+            count: 90,
+          }),
+          ...cumulus({
+            seed: 13,
+            cx: 2550,
+            base: 1250,
+            width: 760,
+            height: 330,
+            count: 40,
+          }),
         ),
-    },
-    {
-        name: "bank",
-        variants: Array.of(
-            variant("bank-a", bank({ seed: 41, from: 1300, to: 4100, base: 1420, minH: 120, maxH: 270 }), looks.bank),
-            variant("bank-b", bank({ seed: 43, from: 1100, to: 4100, base: 1420, minH: 100, maxH: 300 }), looks.bank),
+        looks.tower,
+      ),
+      variant(
+        "tower-b",
+        Array.of(
+          ...cumulus({
+            seed: 23,
+            cx: 1750,
+            base: 1250,
+            width: 760,
+            height: 620,
+            count: 70,
+          }),
+          ...cumulus({
+            seed: 29,
+            cx: 2250,
+            base: 1250,
+            width: 700,
+            height: 500,
+            count: 60,
+          }),
+          ...cumulus({
+            seed: 31,
+            cx: 2700,
+            base: 1250,
+            width: 600,
+            height: 260,
+            count: 30,
+          }),
         ),
-    },
-    {
-        name: "wisps",
-        variants: Array.of(
-            variant("wisp-a", clumps({
-                seed: 61,
-                spots: Array.of({ x: 700, y: 760, w: 520 }, { x: 2900, y: 640, w: 600 }),
-                size: 80,
-                squash: 0.22,
-            }), looks.wisp),
-            variant("wisp-b", clumps({
-                seed: 67,
-                spots: Array.of({ x: 1300, y: 700, w: 640 }, { x: 3300, y: 820, w: 420 }),
-                size: 80,
-                squash: 0.22,
-            }), looks.wisp),
-        ),
-    },
-    {
-        name: "high",
-        variants: Array.of(
-            variant("high-a", clumps({
-                seed: 71,
-                spots: Array.of(
-                    { x: 450, y: 170, w: 700 },
-                    { x: 1850, y: 200, w: 520 },
-                    { x: 3150, y: 190, w: 760 },
-                ),
-                size: 120,
-                squash: 0.35,
-            }), looks.high),
-            variant("high-b", clumps({
-                seed: 73,
-                spots: Array.of(
-                    { x: 1000, y: 120, w: 620 },
-                    { x: 2450, y: 240, w: 680 },
-                    { x: 3650, y: 110, w: 480 },
-                ),
-                size: 120,
-                squash: 0.35,
-            }), looks.high),
-        ),
-    },
+        looks.tower,
+      ),
+    ),
+  },
+  {
+    name: "bank",
+    variants: Array.of(
+      variant(
+        "bank-a",
+        bank({
+          seed: 41,
+          from: 1300,
+          to: 4100,
+          base: 1420,
+          minH: 120,
+          maxH: 270,
+        }),
+        looks.bank,
+      ),
+      variant(
+        "bank-b",
+        bank({
+          seed: 43,
+          from: 1100,
+          to: 4100,
+          base: 1420,
+          minH: 100,
+          maxH: 300,
+        }),
+        looks.bank,
+      ),
+    ),
+  },
+  {
+    name: "wisps",
+    variants: Array.of(
+      variant(
+        "wisp-a",
+        clumps({
+          seed: 61,
+          spots: Array.of(
+            { x: 700, y: 760, w: 520 },
+            { x: 2900, y: 640, w: 600 },
+          ),
+          size: 80,
+          squash: 0.22,
+        }),
+        looks.wisp,
+      ),
+      variant(
+        "wisp-b",
+        clumps({
+          seed: 67,
+          spots: Array.of(
+            { x: 1300, y: 700, w: 640 },
+            { x: 3300, y: 820, w: 420 },
+          ),
+          size: 80,
+          squash: 0.22,
+        }),
+        looks.wisp,
+      ),
+    ),
+  },
+  {
+    name: "high",
+    variants: Array.of(
+      variant(
+        "high-a",
+        clumps({
+          seed: 71,
+          spots: Array.of(
+            { x: 450, y: 170, w: 700 },
+            { x: 1850, y: 200, w: 520 },
+            { x: 3150, y: 190, w: 760 },
+          ),
+          size: 120,
+          squash: 0.35,
+        }),
+        looks.high,
+      ),
+      variant(
+        "high-b",
+        clumps({
+          seed: 73,
+          spots: Array.of(
+            { x: 1000, y: 120, w: 620 },
+            { x: 2450, y: 240, w: 680 },
+            { x: 3650, y: 110, w: 480 },
+          ),
+          size: 120,
+          squash: 0.35,
+        }),
+        looks.high,
+      ),
+    ),
+  },
 );
 
 // ---------- cables (each one drawn flat, then rotated onto its two ends) ----------
 
 const span = (id, from, to, sag) => {
-    const dx = to.x - from.x;
-    const dy = to.y - from.y;
-    const length = Math.hypot(dx, dy);
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const length = Math.hypot(dx, dy);
 
-    return {
-        id,
-        place: `translate(${from.x} ${from.y}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI})`,
-        path: `M 0 0 Q ${length / 2} ${sag * 2} ${length} 0`,
-    };
+  return {
+    id,
+    place: `translate(${from.x} ${from.y}) rotate(${(Math.atan2(dy, dx) * 180) / Math.PI})`,
+    path: `M 0 0 Q ${length / 2} ${sag * 2} ${length} 0`,
+  };
 };
 
 const cables = Array.of(
-    span("cable-1", { x: -60, y: 492 }, { x: 1290, y: 392 }, 45),
-    span("cable-2", { x: -60, y: 612 }, { x: 1346, y: 478 }, 70),
-    span("cable-3", { x: 1510, y: 390 }, { x: 3900, y: 452 }, 95),
-    span("cable-4", { x: 1456, y: 478 }, { x: 3900, y: 578 }, 125),
+  span("cable-1", { x: -60, y: 492 }, { x: 1290, y: 392 }, 45),
+  span("cable-2", { x: -60, y: 612 }, { x: 1346, y: 478 }, 70),
+  span("cable-3", { x: 1510, y: 390 }, { x: 3900, y: 452 }, 95),
+  span("cable-4", { x: 1456, y: 478 }, { x: 3900, y: 578 }, 125),
 );
 ---
+
 <div class="scene" aria-hidden="true">
-    <div class="stage">
-        <div class="sky"></div>
-        <div class="sunset"></div>
+  <div class="stage">
+    <div class="sky"></div>
+    <div class="sunset"></div>
 
-        <div class="stars">
-            {tinyStars.map((s) => (
-                <span class="star" style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}/>
-            ))}
-            {bigStars.map((s) => (
-                <span class="big-star" style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}/>
-            ))}
-            {shootingStars.map((s) => (
-                <span class="shooting" style={`--x: ${s.x}%; --y: ${s.y}%; --angle: ${s.angle}deg; --len: ${s.length}px; --travel: ${s.travel}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}>
-                    <span class="streak"/>
-                </span>
-            ))}
+    <div class="stars">
+      <!-- {tinyStars.map((s) => ( -->
+      <!--   <span -->
+      <!--     class="star" -->
+      <!--     style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`} -->
+      <!--   /> -->
+      <!-- ))} -->
+      {starGroups.map((group) => (
+        <div
+          class="star-group"
+          style={`--delay: ${group.delay}s; --dur: ${group.duration}s;`}
+        >
+          {group.stars.map((s) => (
+            <span
+              class="star"
+              style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px;`}
+            />
+          ))}
         </div>
-
-        <svg class="svg-defs" width="0" height="0" focusable="false">
-            <defs>
-                <filter id="edge-billow" filterUnits="userSpaceOnUse" x="-200" y="-200" width="4240" height="2560">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="4" seed="4" result="noise"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="55" xChannelSelector="R" yChannelSelector="G" result="warped"/>
-                    <feGaussianBlur in="warped" stdDeviation="20"/>
-                </filter>
-
-                <filter id="edge-ragged" filterUnits="userSpaceOnUse" x="-200" y="-200" width="4240" height="2560">
-                    <feTurbulence type="fractalNoise" baseFrequency="0.004 0.014" numOctaves="4" seed="9" result="noise"/>
-                    <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G" result="warped"/>
-                    <feGaussianBlur in="warped" stdDeviation="20"/>
-                </filter>
-
-                <filter id="edge-blur" filterUnits="userSpaceOnUse" x="-200" y="-200" width="4240" height="2560">
-                    <feGaussianBlur stdDeviation="30"/>
-                </filter>
-            </defs>
-        </svg>
-
-        {cloudLayers.map((layer) => layer.variants.map((v, i) => (
-            <div class={`cloud-layer cloud-${layer.name} variant-${i}`}>
-                <svg class="cloud-svg" viewBox="0 0 3840 2160" preserveAspectRatio="none" focusable="false">
-                    <defs>
-                        <mask id={`${v.id}-shape`} maskUnits="userSpaceOnUse" x="-200" y="-200" width="4240" height="2560">
-                            <g filter={`url(#${v.edge})`}>
-                                {v.puffs.map((p) => (
-                                    <ellipse cx={p.x} cy={p.y} rx={p.rx} ry={p.ry} fill="#ffffff"/>
-                                ))}
-                            </g>
-                        </mask>
-
-                        <linearGradient id={`${v.id}-fill`} gradientUnits="userSpaceOnUse" x1="0" y1={v.top} x2="0" y2={v.base}>
-                            {v.fill.map((s) => (
-                                <stop offset={s.at} stop-color={s.color} stop-opacity={s.alpha}/>
-                            ))}
-                        </linearGradient>
-
-                        {v.light && (
-                            <radialGradient id={`${v.id}-light`} gradientUnits="userSpaceOnUse" cx={v.light.cx} cy={v.light.cy} r={v.light.radius}>
-                                <stop offset="0" stop-color={v.light.color} stop-opacity={v.light.alpha}/>
-                                <stop offset="1" stop-color={v.light.color} stop-opacity="0"/>
-                            </radialGradient>
-                        )}
-
-                        {v.shadow && (
-                            <radialGradient id={`${v.id}-shadow`} gradientUnits="userSpaceOnUse" cx={v.shadow.cx} cy={v.shadow.cy} r={v.shadow.radius}>
-                                <stop offset="0" stop-color={v.shadow.color} stop-opacity={v.shadow.alpha}/>
-                                <stop offset="1" stop-color={v.shadow.color} stop-opacity="0"/>
-                            </radialGradient>
-                        )}
-                    </defs>
-
-                    {v.halo && (
-                        <g filter="url(#edge-blur)" opacity={v.halo.alpha}>
-                            {v.puffs.map((p) => (
-                                <ellipse cx={p.x + p.rx * 0.4} cy={p.y} rx={p.rx * 1.2} ry={p.ry * 1.1} fill={v.halo.color}/>
-                            ))}
-                        </g>
-                    )}
-
-                    <g mask={`url(#${v.id}-shape)`} opacity={v.opacity}>
-                        <rect x={v.left} y={v.top} width={v.width} height={v.height} fill={`url(#${v.id}-fill)`}/>
-                        {v.light && (
-                            <rect x={v.left} y={v.top} width={v.width} height={v.height} fill={`url(#${v.id}-light)`}/>
-                        )}
-                        {v.shadow && (
-                            <rect x={v.left} y={v.top} width={v.width} height={v.height} fill={`url(#${v.id}-shadow)`}/>
-                        )}
-                    </g>
-                </svg>
-            </div>
-        )))}
-
-        <div class="foreground"></div>
-
-        <svg class="cat-tail" viewBox="0 0 3840 2160" preserveAspectRatio="none" focusable="false">
-            <!-- <rect class="tail-patch" x="1843" y="1650" width="14" height="8.5"/> -->
-            <polygon class="tail-patch" points="1843.5,1657.6 1843.8,1651.6 1847.8,1651.6 1852,1653.5 1856,1656 1857.8,1657.6"/>
-            <g transform="translate(1831 1655)">
-                <g class="tail tail-lift">
-                    <g class="tail tail-base">
-                        <path class="tail-shape" d="M 0 -4 C 10 -4.4, 20 -3.6, 27 -2.8 L 27 2.8 C 20 3.4, 10 4, 0 4 Z"/>
-                        <circle class="tail-shape" cx="27" cy="0" r="2.8"/>
-                        <g transform="translate(27 0)">
-                            <g class="tail tail-tip">
-                                <path class="tail-shape" d="M 0 -2.8 C 8 -3.2, 13 -7, 15 -14 C 15.6 -16.4, 18.6 -16.6, 18.8 -14.2 C 18 -5, 10 2.8, 0 2.8 Z"/>
-                            </g>
-                        </g>
-                    </g>
-                </g>
-            </g>
-            <!-- <polygon class="ear-patch" points="1799.6,1565.6 1800.4,1558.6 1804.2,1558.6 1811.2,1565.6"/> -->
-            <polygon class="ear-patch ear-patch-left" points="1799.8,1565.8 1801.4,1559.2 1802.6,1559.6 1808.9,1565.8"/>
-            <!-- <polygon class="ear-patch" points="1820.4,1565.6 1829.6,1558.6 1832.4,1558.6 1832.6,1565.6"/> -->
-            <polygon class="ear-patch ear-patch-right" points="1822.6,1565.8 1829.7,1559.5 1830.9,1559.2 1831.6,1565.8"/>
-            <g transform="translate(1805 1567)">
-                <polygon class="ear ear-left" points="-4.5,0.5 -3.5,-7.4 6,0.5"/>
-            </g>
-            <g transform="translate(1826 1567)">
-                <polygon class="ear ear-right" points="-5,0.5 4.5,-7.4 5.5,0.5"/>
-            </g>
-        </svg>
-
-        <svg class="cables" viewBox="0 0 3840 2160" preserveAspectRatio="none" focusable="false">
-            {cables.map((c) => (
-                <g transform={c.place}>
-                    <g class={`cable ${c.id}`}>
-                        <path class="cable-line" d={c.path}/>
-                    </g>
-                </g>
-            ))}
-            <g transform="translate(1452 482)">
-                <g class="cable cable-dangle">
-                    <path class="cable-line" d="M 0 0 C 16 70, -18 150, 4 230 C 10 258, 2 280, -8 292"/>
-                </g>
-            </g>
-        </svg>
-
-        <div class="light">
-            <div class="light-inner">
-                <div class="glow glow-machine"></div>
-                <div class="glow glow-ground"></div>
-            </div>
-        </div>
-
-        <div class="dim dim-a">
-            <div class="dim-panel"></div>
-            <div class="dim-pool"></div>
-        </div>
-        <div class="dim dim-b">
-            <div class="dim-panel"></div>
-            <div class="dim-pool"></div>
-        </div>
-
-        <div class="fireflies">
-            {flies.map((f) => (
-                <span class="fly" style={`--x: ${f.x}%; --y: ${f.y}%; --delay: ${f.delay}s; --dur: ${f.duration}s;`}/>
-            ))}
-        </div>
+      ))}
+      {bigStars.map((s) => (
+        <span
+          class="big-star"
+          style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}
+        />
+      ))}
+      {shootingStars.map((s) => (
+        <span
+          class="shooting"
+          style={`--x: ${s.x}%; --y: ${s.y}%; --angle: ${s.angle}deg; --len: ${s.length}px; --travel: ${s.travel}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}
+        >
+          <span class="streak" />
+        </span>
+      ))}
     </div>
+
+    <!-- <svg class="svg-defs" width="0" height="0" focusable="false"> -->
+    <!--   <defs> -->
+    <!--     <filter -->
+    <!--       id="edge-billow" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feTurbulence -->
+    <!--         type="fractalNoise" -->
+    <!--         baseFrequency="0.018" -->
+    <!--         numOctaves="4" -->
+    <!--         seed="4" -->
+    <!--         result="noise" -->
+    <!--       /> -->
+    <!--       <feDisplacementMap -->
+    <!--         in="SourceGraphic" -->
+    <!--         in2="noise" -->
+    <!--         scale="55" -->
+    <!--         xChannelSelector="R" -->
+    <!--         yChannelSelector="G" -->
+    <!--         result="warped" -->
+    <!--       /> -->
+    <!--       <feGaussianBlur in="warped" stdDeviation="20" /> -->
+    <!--     </filter> -->
+
+    <!--     <filter -->
+    <!--       id="edge-ragged" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feTurbulence -->
+    <!--         type="fractalNoise" -->
+    <!--         baseFrequency="0.004 0.014" -->
+    <!--         numOctaves="4" -->
+    <!--         seed="9" -->
+    <!--         result="noise" -->
+    <!--       /> -->
+    <!--       <feDisplacementMap -->
+    <!--         in="SourceGraphic" -->
+    <!--         in2="noise" -->
+    <!--         scale="120" -->
+    <!--         xChannelSelector="R" -->
+    <!--         yChannelSelector="G" -->
+    <!--         result="warped" -->
+    <!--       /> -->
+    <!--       <feGaussianBlur in="warped" stdDeviation="20" /> -->
+    <!--     </filter> -->
+
+    <!--     <filter -->
+    <!--       id="edge-blur" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feGaussianBlur stdDeviation="30" /> -->
+    <!--     </filter> -->
+    <!--   </defs> -->
+    <!-- </svg> -->
+
+    <!-- {cloudLayers.map((layer) => -->
+    <!--   layer.variants.map((v, i) => ( -->
+    <!--     <div class={`cloud-layer cloud-${layer.name} variant-${i}`}> -->
+    <!--       <svg -->
+    <!--         class="cloud-svg" -->
+    <!--         viewBox="0 0 3840 2160" -->
+    <!--         preserveAspectRatio="none" -->
+    <!--         focusable="false" -->
+    <!--       > -->
+    <!--         <defs> -->
+    <!--           <mask -->
+    <!--             id={`${v.id}-shape`} -->
+    <!--             maskUnits="userSpaceOnUse" -->
+    <!--             x="-200" -->
+    <!--             y="-200" -->
+    <!--             width="4240" -->
+    <!--             height="2560" -->
+    <!--           > -->
+    <!--             <g filter={`url(#${v.edge})`}> -->
+    <!--               {v.puffs.map((p) => ( -->
+    <!--                 <ellipse -->
+    <!--                   cx={p.x} -->
+    <!--                   cy={p.y} -->
+    <!--                   rx={p.rx} -->
+    <!--                   ry={p.ry} -->
+    <!--                   fill="#ffffff" -->
+    <!--                 /> -->
+    <!--               ))} -->
+    <!--             </g> -->
+    <!--           </mask> -->
+
+    <!--           <linearGradient -->
+    <!--             id={`${v.id}-fill`} -->
+    <!--             gradientUnits="userSpaceOnUse" -->
+    <!--             x1="0" -->
+    <!--             y1={v.top} -->
+    <!--             x2="0" -->
+    <!--             y2={v.base} -->
+    <!--           > -->
+    <!--             {v.fill.map((s) => ( -->
+    <!--               <stop -->
+    <!--                 offset={s.at} -->
+    <!--                 stop-color={s.color} -->
+    <!--                 stop-opacity={s.alpha} -->
+    <!--               /> -->
+    <!--             ))} -->
+    <!--           </linearGradient> -->
+
+    <!--           {v.light && ( -->
+    <!--             <radialGradient -->
+    <!--               id={`${v.id}-light`} -->
+    <!--               gradientUnits="userSpaceOnUse" -->
+    <!--               cx={v.light.cx} -->
+    <!--               cy={v.light.cy} -->
+    <!--               r={v.light.radius} -->
+    <!--             > -->
+    <!--               <stop -->
+    <!--                 offset="0" -->
+    <!--                 stop-color={v.light.color} -->
+    <!--                 stop-opacity={v.light.alpha} -->
+    <!--               /> -->
+    <!--               <stop -->
+    <!--                 offset="1" -->
+    <!--                 stop-color={v.light.color} -->
+    <!--                 stop-opacity="0" -->
+    <!--               /> -->
+    <!--             </radialGradient> -->
+    <!--           )} -->
+
+    <!--           {v.shadow && ( -->
+    <!--             <radialGradient -->
+    <!--               id={`${v.id}-shadow`} -->
+    <!--               gradientUnits="userSpaceOnUse" -->
+    <!--               cx={v.shadow.cx} -->
+    <!--               cy={v.shadow.cy} -->
+    <!--               r={v.shadow.radius} -->
+    <!--             > -->
+    <!--               <stop -->
+    <!--                 offset="0" -->
+    <!--                 stop-color={v.shadow.color} -->
+    <!--                 stop-opacity={v.shadow.alpha} -->
+    <!--               /> -->
+    <!--               <stop -->
+    <!--                 offset="1" -->
+    <!--                 stop-color={v.shadow.color} -->
+    <!--                 stop-opacity="0" -->
+    <!--               /> -->
+    <!--             </radialGradient> -->
+    <!--           )} -->
+    <!--         </defs> -->
+
+    <!--         {v.halo && ( -->
+    <!--           <g filter="url(#edge-blur)" opacity={v.halo.alpha}> -->
+    <!--             {v.puffs.map((p) => ( -->
+    <!--               <ellipse -->
+    <!--                 cx={p.x + p.rx * 0.4} -->
+    <!--                 cy={p.y} -->
+    <!--                 rx={p.rx * 1.2} -->
+    <!--                 ry={p.ry * 1.1} -->
+    <!--                 fill={v.halo.color} -->
+    <!--               /> -->
+    <!--             ))} -->
+    <!--           </g> -->
+    <!--         )} -->
+
+    <!--         <g mask={`url(#${v.id}-shape)`} opacity={v.opacity}> -->
+    <!--           <rect -->
+    <!--             x={v.left} -->
+    <!--             y={v.top} -->
+    <!--             width={v.width} -->
+    <!--             height={v.height} -->
+    <!--             fill={`url(#${v.id}-fill)`} -->
+    <!--           /> -->
+    <!--           {v.light && ( -->
+    <!--             <rect -->
+    <!--               x={v.left} -->
+    <!--               y={v.top} -->
+    <!--               width={v.width} -->
+    <!--               height={v.height} -->
+    <!--               fill={`url(#${v.id}-light)`} -->
+    <!--             /> -->
+    <!--           )} -->
+    <!--           {v.shadow && ( -->
+    <!--             <rect -->
+    <!--               x={v.left} -->
+    <!--               y={v.top} -->
+    <!--               width={v.width} -->
+    <!--               height={v.height} -->
+    <!--               fill={`url(#${v.id}-shadow)`} -->
+    <!--             /> -->
+    <!--           )} -->
+    <!--         </g> -->
+    <!--       </svg> -->
+    <!--     </div> -->
+    <!--   )), -->
+    <!-- )} -->
+
+    <div class="foreground"></div>
+
+    <svg
+      class="cat-tail"
+      viewBox="0 0 3840 2160"
+      preserveAspectRatio="none"
+      focusable="false"
+    >
+      <!-- <rect class="tail-patch" x="1843" y="1650" width="14" height="8.5"/> -->
+      <polygon
+        class="tail-patch"
+        points="1843.5,1657.6 1843.8,1651.6 1847.8,1651.6 1852,1653.5 1856,1656 1857.8,1657.6"
+      />
+      <g transform="translate(1831 1655)">
+        <g class="tail tail-lift">
+          <g class="tail tail-base">
+            <path
+              class="tail-shape"
+              d="M 0 -4 C 10 -4.4, 20 -3.6, 27 -2.8 L 27 2.8 C 20 3.4, 10 4, 0 4 Z"
+            />
+            <circle class="tail-shape" cx="27" cy="0" r="2.8" />
+            <g transform="translate(27 0)">
+              <g class="tail tail-tip">
+                <path
+                  class="tail-shape"
+                  d="M 0 -2.8 C 8 -3.2, 13 -7, 15 -14 C 15.6 -16.4, 18.6 -16.6, 18.8 -14.2 C 18 -5, 10 2.8, 0 2.8 Z"
+                />
+              </g>
+            </g>
+          </g>
+        </g>
+      </g>
+      <!-- <polygon class="ear-patch" points="1799.6,1565.6 1800.4,1558.6 1804.2,1558.6 1811.2,1565.6"/> -->
+      <polygon
+        class="ear-patch ear-patch-left"
+        points="1799.8,1565.8 1801.4,1559.2 1802.6,1559.6 1808.9,1565.8"
+      />
+      <!-- <polygon class="ear-patch" points="1820.4,1565.6 1829.6,1558.6 1832.4,1558.6 1832.6,1565.6"/> -->
+      <polygon
+        class="ear-patch ear-patch-right"
+        points="1822.6,1565.8 1829.7,1559.5 1830.9,1559.2 1831.6,1565.8"
+      />
+      <g transform="translate(1805 1567)">
+        <polygon class="ear ear-left" points="-4.5,0.5 -3.5,-7.4 6,0.5" />
+      </g>
+      <g transform="translate(1826 1567)">
+        <polygon class="ear ear-right" points="-5,0.5 4.5,-7.4 5.5,0.5" />
+      </g>
+    </svg>
+
+    <svg
+      class="cables"
+      viewBox="0 0 3840 2160"
+      preserveAspectRatio="none"
+      focusable="false"
+    >
+      {cables.map((c) => (
+        <g transform={c.place}>
+          <g class={`cable ${c.id}`}>
+            <path class="cable-line" d={c.path} />
+          </g>
+        </g>
+      ))}
+      <g transform="translate(1452 482)">
+        <g class="cable cable-dangle">
+          <path
+            class="cable-line"
+            d="M 0 0 C 16 70, -18 150, 4 230 C 10 258, 2 280, -8 292"
+          />
+        </g>
+      </g>
+    </svg>
+
+    <div class="light">
+      <div class="light-inner">
+        <div class="glow glow-machine"></div>
+        <div class="glow glow-ground"></div>
+      </div>
+    </div>
+
+    <div class="dim dim-a">
+      <div class="dim-panel"></div>
+      <div class="dim-pool"></div>
+    </div>
+    <div class="dim dim-b">
+      <div class="dim-panel"></div>
+      <div class="dim-pool"></div>
+    </div>
+
+    <div class="fireflies">
+      {flies.map((f) => (
+        <span
+          class="fly"
+          style={`--x: ${f.x}%; --y: ${f.y}%; --delay: ${f.delay}s; --dur: ${f.duration}s;`}
+        />
+      ))}
+    </div>
+  </div>
 </div>
 
 <style>
-    /* ---------- scene: a box that behaves like background-size: cover ---------- */
+  /* ---------- scene: a box that behaves like background-size: cover ---------- */
 
-    .scene {
-        position: fixed;
-        inset: 0;
-        z-index: 0;
-        overflow: hidden;
-        pointer-events: none;
+  .scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .stage {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100vw, 177.7778vh);
+    height: max(100vh, 56.25vw);
+    transform: translate(-50%, -50%);
+  }
+
+  .sky,
+  .foreground {
+    position: absolute;
+    inset: 0;
+    background-position: center;
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+  }
+
+  .sky {
+    background-image: url("../assets/bus-stop-noeffects.avif");
+  }
+
+  .foreground {
+    background-image: url("../assets/bus-stop-nosky.avif");
+  }
+
+  /* ---------- sunset band ---------- */
+
+  .sunset {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse 60% 14% at 18% 58%,
+        rgba(255, 150, 160, 0.55) 0%,
+        transparent 100%
+      ),
+      radial-gradient(
+        ellipse 70% 10% at 70% 60%,
+        rgba(255, 140, 170, 0.35) 0%,
+        transparent 100%
+      ),
+      linear-gradient(
+        to bottom,
+        transparent 38%,
+        rgba(240, 130, 170, 0.18) 55%,
+        rgba(255, 150, 150, 0.3) 64%,
+        transparent 67%
+      );
+  }
+
+  /* ---------- stars ---------- */
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 45%,
+      transparent 64%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 45%,
+      transparent 64%
+    );
+  }
+
+  /* .star { */
+  /*   position: absolute; */
+  /*   left: var(--x); */
+  /*   top: var(--y); */
+  /*   width: var(--size); */
+  /*   height: var(--size); */
+  /*   border-radius: 50%; */
+  /*   background: #f4f8ff; */
+  /*   box-shadow: 0 0 3px 0 rgba(220, 235, 255, 0.8); */
+  /*   opacity: 0.3; */
+  /*   animation: twinkle var(--dur) ease-in-out var(--delay) infinite; */
+  /*   /1* will-change: transform, opacity; *1/ */
+  /* } */
+
+  .star-group {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    animation: group-twinkle var(--dur) ease-in-out var(--delay) infinite;
+    will-change: opacity;
+  }
+
+  .star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: #f4f8ff;
+    box-shadow: 0 0 3px 0 rgba(220, 235, 255, 0.8);
+  }
+
+  @keyframes group-twinkle {
+    0%,
+    100% {
+      opacity: 0.3;
     }
 
-    .stage {
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        width: max(100vw, 177.7778vh);
-        height: max(100vh, 56.25vw);
-        transform: translate(-50%, -50%);
+    50% {
+      opacity: 1;
+    }
+  }
+
+  .big-star {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--size);
+    height: var(--size);
+    opacity: 0.2;
+    animation: sparkle var(--dur) ease-in-out var(--delay) infinite;
+    will-change: transform, opacity;
+  }
+
+  .big-star::before,
+  .big-star::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 50%;
+    background: radial-gradient(
+      ellipse at center,
+      #ffffff 0%,
+      rgba(210, 230, 255, 0.6) 40%,
+      transparent 70%
+    );
+    transform: translate(-50%, -50%);
+  }
+
+  .big-star::before {
+    width: 100%;
+    height: 2px;
+  }
+
+  .big-star::after {
+    width: 2px;
+    height: 100%;
+    box-shadow: 0 0 6px 2px rgba(200, 225, 255, 0.55);
+  }
+
+  .shooting {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    transform: rotate(var(--angle));
+    transform-origin: left center;
+  }
+
+  .streak {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--len);
+    height: 1px;
+    border-radius: 1px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(200, 225, 255, 0.35) 60%,
+      #ffffaa 100%
+    );
+    opacity: 0;
+    animation: shoot var(--dur) linear var(--delay) infinite;
+    will-change: transform, opacity;
+  }
+
+  .streak::after {
+    content: "";
+    position: absolute;
+    right: -2px;
+    top: -1px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffffaa;
+    box-shadow: 0 0 8px 3px rgba(210, 230, 255, 0.8);
+  }
+
+  /* ---------- clouds ---------- */
+
+  .svg-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+
+  .cloud-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    animation-name: cloud-drift;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+  }
+
+  .cloud-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* Far layers move slowly and only a little; near layers move faster and further. */
+
+  .cloud-haze {
+    --range: 2%;
+    animation-duration: 150s;
+  }
+
+  .cloud-far {
+    --range: 2.5%;
+    animation-duration: 130s;
+  }
+
+  .cloud-towers {
+    --range: 6%;
+    animation-duration: 90s;
+  }
+
+  .cloud-bank {
+    --range: 3.5%;
+    animation-duration: 110s;
+  }
+
+  .cloud-wisps {
+    --range: 9%;
+    animation-duration: 70s;
+  }
+
+  .cloud-high {
+    --range: 12%;
+    animation-duration: 60s;
+  }
+
+  /* The second variant of each layer runs half a cycle behind the first. */
+
+  .cloud-haze.variant-1 {
+    animation-delay: -75s;
+  }
+
+  .cloud-far.variant-1 {
+    animation-delay: -65s;
+  }
+
+  .cloud-towers.variant-1 {
+    animation-delay: -45s;
+  }
+
+  .cloud-bank.variant-1 {
+    animation-delay: -55s;
+  }
+
+  .cloud-wisps.variant-1 {
+    animation-delay: -35s;
+  }
+
+  .cloud-high.variant-1 {
+    animation-delay: -30s;
+  }
+
+  /* ---------- cables ---------- */
+
+  .cables {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .cable-line {
+    fill: none;
+    stroke: #0e1729;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .cable {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation-name: cable-sway;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  .cable-1 {
+    animation-duration: 6.3s;
+  }
+
+  .cable-2 {
+    animation-duration: 7.1s;
+    animation-delay: -2s;
+  }
+
+  .cable-3 {
+    animation-duration: 5.7s;
+    animation-delay: -1.2s;
+  }
+
+  .cable-4 {
+    animation-duration: 6.8s;
+    animation-delay: -3.4s;
+  }
+
+  .cable-dangle {
+    animation-name: cable-swing;
+    animation-duration: 3.9s;
+  }
+
+  /* ---------- cat tail ---------- */
+
+  .cat-tail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .tail-patch {
+    fill: #253f95;
+  }
+
+  .tail-shape {
+    fill: #0b1828;
+  }
+
+  .tail {
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  /* The base and tip share one 10.3s schedule; the tip lags a little, like a whip. */
+
+  .tail-base {
+    animation-name: tail-base;
+    animation-duration: 10.3s;
+  }
+
+  .tail-tip {
+    animation-name: tail-tip;
+    animation-duration: 10.3s;
+  }
+
+  /* A slower, separate lift so the wags don't repeat on a fixed beat. */
+
+  .tail-lift {
+    animation-name: tail-lift;
+    animation-duration: 16.9s;
+  }
+
+  /* ---------- cat ears ---------- */
+
+  .ear-patch-left {
+    fill: #203b93;
+  }
+
+  .ear-patch-right {
+    fill: #223b92;
+  }
+
+  .ear {
+    fill: #0b1828;
+    transform-box: view-box;
+    transform-origin: 0 0;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+
+  /* Different lengths, so the ears almost never flick together. */
+
+  .ear-left {
+    animation-name: ear-left;
+    animation-duration: 7.7s;
+  }
+
+  .ear-right {
+    animation-name: ear-right;
+    animation-duration: 12.1s;
+  }
+
+  /* ---------- vending machine light ---------- */
+
+/*   .light { */
+/*     position: absolute; */
+/*     inset: 0; */
+/*     mix-blend-mode: screen; */
+/*     animation: flicker-a 7.3s linear infinite; */
+/*     /1* will-change: opacity; *1/ */
+/*   } */
+
+  .light {
+    position: absolute;
+    left: 15%;
+    top: 51%;
+    width: 27%;
+    height: 51%;
+    mix-blend-mode: screen;
+    animation: flicker-a 7.3s linear infinite;
+    will-change: opacity;
+  }
+
+  .light-inner {
+    position: absolute;
+    inset: 0;
+    animation: flicker-b 11.9s linear infinite;
+    will-change: opacity;
+  }
+
+  .glow {
+    position: absolute;
+    border-radius: 50%;
+    will-change: transform, opacity;
+  }
+
+  /* .glow-machine { */
+  /*   left: 22.7%; */
+  /*   top: 52%; */
+  /*   width: 16%; */
+  /*   height: 34%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     rgba(255, 210, 90, 0.45) 0%, */
+  /*     rgba(255, 170, 40, 0.2) 40%, */
+  /*     transparent 70% */
+  /*   ); */
+  /*   animation: hum 4.2s ease-in-out infinite; */
+  /* } */
+
+  /* .glow-ground { */
+  /*   left: 15.5%; */
+  /*   top: 83%; */
+  /*   width: 26%; */
+  /*   height: 18%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     rgba(255, 200, 70, 0.4) 0%, */
+  /*     rgba(255, 160, 30, 0.18) 45%, */
+  /*     transparent 72% */
+  /*   ); */
+  /*   animation: hum 4.2s ease-in-out 0.15s infinite; */
+  /* } */
+
+  .glow-machine {
+    left: 28.52%;
+    top: 1.96%;
+    width: 59.26%;
+    height: 66.67%;
+  }
+
+  .glow-ground {
+    left: 1.85%;
+    top: 62.75%;
+    width: 96.3%;
+    height: 35.29%;
+  }
+
+  /* Darkens the lit panel and the puddle while the light cuts out. */
+
+  /* .dim { */
+  /*   position: absolute; */
+  /*   inset: 0; */
+  /*   mix-blend-mode: multiply; */
+  /*   opacity: 0; */
+  /*   /1* will-change: opacity; *1/ */
+  /* } */
+  .dim {
+    position: absolute;
+    left: 15%;
+    top: 51%;
+    width: 27%;
+    height: 51%;
+    mix-blend-mode: multiply;
+    opacity: 0;
+    will-change: opacity;
+  }
+
+  .dim-a {
+    animation: dark-a 7.3s linear infinite;
+  }
+
+  .dim-b {
+    animation: dark-b 11.9s linear infinite;
+  }
+
+  /* .dim-panel { */
+  /*   position: absolute; */
+  /*   left: 27.2%; */
+  /*   top: 58%; */
+  /*   width: 7.1%; */
+  /*   height: 22.4%; */
+  /*   border-radius: 4px; */
+  /*   background: #2a2540; */
+  /* } */
+
+  /* .dim-pool { */
+  /*   position: absolute; */
+  /*   left: 17%; */
+  /*   top: 82%; */
+  /*   width: 24%; */
+  /*   height: 20%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     #2a2540 35%, */
+  /*     transparent 72% */
+  /*   ); */
+  /* } */
+
+  .dim-panel {
+    left: 45.19%;
+    top: 13.73%;
+    width: 26.3%;
+    height: 43.92%;
+  }
+
+  .dim-pool {
+    left: 7.41%;
+    top: 60.78%;
+    width: 88.89%;
+    height: 39.22%;
+  }
+
+  /* ---------- fireflies ---------- */
+
+  .fireflies {
+    position: absolute;
+    inset: 0;
+  }
+
+  .fly {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #ffe9a0;
+    box-shadow: 0 0 8px 2px #ffd34d;
+    opacity: 0;
+    animation: drift var(--dur) ease-in-out var(--delay) infinite;
+    will-change: transform, opacity;
+  }
+
+  /* ---------- keyframes ---------- */
+
+  @keyframes twinkle {
+    0%,
+    100% {
+      transform: scale(0.8);
+      opacity: 0.25;
     }
 
-    .sky,
-    .foreground {
-        position: absolute;
-        inset: 0;
-        background-position: center;
-        background-size: 100% 100%;
-        background-repeat: no-repeat;
+    50% {
+      transform: scale(1.1);
+      opacity: 1;
+    }
+  }
+
+  @keyframes sparkle {
+    0%,
+    100% {
+      transform: scale(0.5) rotate(0deg);
+      opacity: 0.15;
     }
 
-    .sky {
-        background-image: url("../assets/bus-stop-noeffects.avif");
+    45% {
+      transform: scale(1.15) rotate(8deg);
+      opacity: 1;
     }
 
-    .foreground {
-        background-image: url("../assets/bus-stop-nosky.avif");
+    60% {
+      transform: scale(0.9) rotate(4deg);
+      opacity: 0.75;
+    }
+  }
+
+  @keyframes shoot {
+    0% {
+      transform: translateX(0);
+      opacity: 0;
     }
 
-    /* ---------- sunset band ---------- */
-
-    .sunset {
-        position: absolute;
-        inset: 0;
-        background:
-            radial-gradient(ellipse 60% 14% at 18% 58%, rgba(255, 150, 160, 0.55) 0%, transparent 100%),
-            radial-gradient(ellipse 70% 10% at 70% 60%, rgba(255, 140, 170, 0.35) 0%, transparent 100%),
-            linear-gradient(to bottom, transparent 38%, rgba(240, 130, 170, 0.18) 55%, rgba(255, 150, 150, 0.3) 64%, transparent 67%);
+    1% {
+      opacity: 1;
     }
 
-    /* ---------- stars ---------- */
+    6% {
+      opacity: 0.9;
+    }
 
-    .stars {
-        position: absolute;
-        inset: 0;
-        -webkit-mask-image: linear-gradient(to bottom, black 0%, black 45%, transparent 64%);
-        mask-image: linear-gradient(to bottom, black 0%, black 45%, transparent 64%);
+    8% {
+      transform: translateX(var(--travel));
+      opacity: 0;
+    }
+
+    100% {
+      transform: translateX(var(--travel));
+      opacity: 0;
+    }
+  }
+
+  @keyframes cloud-drift {
+    0% {
+      transform: translateX(calc(var(--range) * -1));
+      opacity: 0;
+    }
+
+    20% {
+      opacity: 1;
+    }
+
+    75% {
+      opacity: 1;
+    }
+
+    100% {
+      transform: translateX(var(--range));
+      opacity: 0;
+    }
+  }
+
+  @keyframes cable-sway {
+    0%,
+    100% {
+      transform: scaleY(1);
+    }
+
+    30% {
+      transform: scaleY(1.14);
+    }
+
+    55% {
+      transform: scaleY(0.9);
+    }
+
+    80% {
+      transform: scaleY(1.05);
+    }
+  }
+
+  @keyframes cable-swing {
+    0%,
+    100% {
+      transform: rotate(-5deg);
+    }
+
+    50% {
+      transform: rotate(7deg);
+    }
+  }
+
+  @keyframes tail-base {
+    0%,
+    58%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    62% {
+      transform: rotate(-14deg);
+    }
+
+    66% {
+      transform: rotate(-3deg);
+    }
+
+    70% {
+      transform: rotate(-12deg);
+    }
+
+    76% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes tail-tip {
+    0%,
+    59%,
+    100% {
+      transform: rotate(22deg);
+    }
+
+    63.5% {
+      transform: rotate(-28deg);
+    }
+
+    67.5% {
+      transform: rotate(10deg);
+    }
+
+    71.5% {
+      transform: rotate(-22deg);
+    }
+
+    78% {
+      transform: rotate(22deg);
+    }
+  }
+
+  @keyframes tail-lift {
+    0%,
+    30%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    33% {
+      transform: rotate(-10deg);
+    }
+
+    37% {
+      transform: rotate(-4deg);
+    }
+
+    40% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes ear-left {
+    0%,
+    40%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    41.5% {
+      transform: rotate(-24deg);
+    }
+
+    43.5% {
+      transform: rotate(0deg);
+    }
+
+    45% {
+      transform: rotate(-14deg);
+    }
+
+    47% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes ear-right {
+    0%,
+    72%,
+    100% {
+      transform: rotate(0deg);
+    }
+
+    73.2% {
+      transform: rotate(26deg);
+    }
+
+    75% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @keyframes hum {
+    0%,
+    100% {
+      transform: scale(0.97);
+      opacity: 0.8;
+    }
+
+    40% {
+      transform: scale(1.03);
+      opacity: 1;
+    }
+
+    70% {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+  }
+
+  @keyframes flicker-a {
+    0% {
+      opacity: 1;
+    }
+
+    41% {
+      opacity: 1;
+    }
+
+    41.5% {
+      opacity: 0.15;
+    }
+
+    42.5% {
+      opacity: 1;
+    }
+
+    43% {
+      opacity: 0.3;
+    }
+
+    44% {
+      opacity: 0.95;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dark-a {
+    0% {
+      opacity: 0;
+    }
+
+    41% {
+      opacity: 0;
+    }
+
+    41.5% {
+      opacity: 0.85;
+    }
+
+    42.5% {
+      opacity: 0;
+    }
+
+    43% {
+      opacity: 0.7;
+    }
+
+    44% {
+      opacity: 0.05;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes flicker-b {
+    0% {
+      opacity: 1;
+    }
+
+    70% {
+      opacity: 1;
+    }
+
+    70.4% {
+      opacity: 0.1;
+    }
+
+    72.5% {
+      opacity: 0.1;
+    }
+
+    72.9% {
+      opacity: 1;
+    }
+
+    73.4% {
+      opacity: 0.4;
+    }
+
+    73.8% {
+      opacity: 1;
+    }
+
+    88% {
+      opacity: 1;
+    }
+
+    88.3% {
+      opacity: 0.6;
+    }
+
+    88.6% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes dark-b {
+    0% {
+      opacity: 0;
+    }
+
+    70% {
+      opacity: 0;
+    }
+
+    70.4% {
+      opacity: 0.9;
+    }
+
+    72.5% {
+      opacity: 0.9;
+    }
+
+    72.9% {
+      opacity: 0;
+    }
+
+    73.4% {
+      opacity: 0.6;
+    }
+
+    73.8% {
+      opacity: 0;
+    }
+
+    88% {
+      opacity: 0;
+    }
+
+    88.3% {
+      opacity: 0.35;
+    }
+
+    88.6% {
+      opacity: 0;
+    }
+
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes drift {
+    0% {
+      transform: translate(0, 0);
+      opacity: 0;
+    }
+
+    30% {
+      opacity: 1;
+    }
+
+    50% {
+      transform: translate(20px, -30px);
+    }
+
+    70% {
+      opacity: 0.8;
+    }
+
+    100% {
+      transform: translate(-10px, -60px);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- page stacking ---------- */
+
+  :global(body) > :global(*) {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ---------- reduced motion ---------- */
+
+  @media (prefers-reduced-motion: reduce) {
+    .star,
+    .big-star,
+    .cloud-layer,
+    .cable,
+    .tail,
+    .ear,
+    .light,
+    .light,
+    .light-inner,
+    .glow,
+    .dim,
+    .fly {
+      animation: none;
     }
 
     .star {
-        position: absolute;
-        left: var(--x);
-        top: var(--y);
-        width: var(--size);
-        height: var(--size);
-        border-radius: 50%;
-        background: #f4f8ff;
-        box-shadow: 0 0 3px 0 rgba(220, 235, 255, 0.8);
-        opacity: 0.3;
-        animation: twinkle var(--dur) ease-in-out var(--delay) infinite;
-        will-change: transform, opacity;
+      opacity: 0.7;
     }
 
     .big-star {
-        position: absolute;
-        left: var(--x);
-        top: var(--y);
-        width: var(--size);
-        height: var(--size);
-        opacity: 0.2;
-        animation: sparkle var(--dur) ease-in-out var(--delay) infinite;
-        will-change: transform, opacity;
+      opacity: 0.9;
     }
 
-    .big-star::before,
-    .big-star::after {
-        content: "";
-        position: absolute;
-        left: 50%;
-        top: 50%;
-        border-radius: 50%;
-        background: radial-gradient(ellipse at center, #ffffff 0%, rgba(210, 230, 255, 0.6) 40%, transparent 70%);
-        transform: translate(-50%, -50%);
+    .cloud-layer.variant-0 {
+      opacity: 1;
     }
 
-    .big-star::before {
-        width: 100%;
-        height: 2px;
-    }
-
-    .big-star::after {
-        width: 2px;
-        height: 100%;
-        box-shadow: 0 0 6px 2px rgba(200, 225, 255, 0.55);
-    }
-
-    .shooting {
-        position: absolute;
-        left: var(--x);
-        top: var(--y);
-        transform: rotate(var(--angle));
-        transform-origin: left center;
-    }
-
-    .streak {
-        position: absolute;
-        left: 0;
-        top: 0;
-        width: var(--len);
-        height: 1px;
-        border-radius: 1px;
-        background: linear-gradient(to right, transparent 0%, rgba(200, 225, 255, 0.35) 60%, #ffffaa 100%);
-        opacity: 0;
-        animation: shoot var(--dur) linear var(--delay) infinite;
-        will-change: transform, opacity;
-    }
-
-    .streak::after {
-        content: "";
-        position: absolute;
-        right: -2px;
-        top: -1px;
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #ffffaa;
-        box-shadow: 0 0 8px 3px rgba(210, 230, 255, 0.8);
-    }
-
-    /* ---------- clouds ---------- */
-
-    .svg-defs {
-        position: absolute;
-        width: 0;
-        height: 0;
-        overflow: hidden;
-    }
-
-    .cloud-layer {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
-        animation-name: cloud-drift;
-        animation-timing-function: linear;
-        animation-iteration-count: infinite;
-        will-change: transform, opacity;
-    }
-
-    .cloud-svg {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-    }
-
-    /* Far layers move slowly and only a little; near layers move faster and further. */
-
-    .cloud-haze {
-        --range: 2%;
-        animation-duration: 150s;
-    }
-
-    .cloud-far {
-        --range: 2.5%;
-        animation-duration: 130s;
-    }
-
-    .cloud-towers {
-        --range: 6%;
-        animation-duration: 90s;
-    }
-
-    .cloud-bank {
-        --range: 3.5%;
-        animation-duration: 110s;
-    }
-
-    .cloud-wisps {
-        --range: 9%;
-        animation-duration: 70s;
-    }
-
-    .cloud-high {
-        --range: 12%;
-        animation-duration: 60s;
-    }
-
-    /* The second variant of each layer runs half a cycle behind the first. */
-
-    .cloud-haze.variant-1 {
-        animation-delay: -75s;
-    }
-
-    .cloud-far.variant-1 {
-        animation-delay: -65s;
-    }
-
-    .cloud-towers.variant-1 {
-        animation-delay: -45s;
-    }
-
-    .cloud-bank.variant-1 {
-        animation-delay: -55s;
-    }
-
-    .cloud-wisps.variant-1 {
-        animation-delay: -35s;
-    }
-
-    .cloud-high.variant-1 {
-        animation-delay: -30s;
-    }
-
-    /* ---------- cables ---------- */
-
-    .cables {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-    }
-
-    .cable-line {
-        fill: none;
-        stroke: #0e1729;
-        stroke-width: 2.5;
-        stroke-linecap: round;
-        vector-effect: non-scaling-stroke;
-    }
-
-    .cable {
-        transform-box: view-box;
-        transform-origin: 0 0;
-        animation-name: cable-sway;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-    }
-
-    .cable-1 {
-        animation-duration: 6.3s;
-    }
-
-    .cable-2 {
-        animation-duration: 7.1s;
-        animation-delay: -2s;
-    }
-
-    .cable-3 {
-        animation-duration: 5.7s;
-        animation-delay: -1.2s;
-    }
-
-    .cable-4 {
-        animation-duration: 6.8s;
-        animation-delay: -3.4s;
-    }
-
-    .cable-dangle {
-        animation-name: cable-swing;
-        animation-duration: 3.9s;
-    }
-
-    /* ---------- cat tail ---------- */
-
-    .cat-tail {
-        position: absolute;
-        inset: 0;
-        width: 100%;
-        height: 100%;
-        overflow: visible;
-    }
-
-    .tail-patch {
-        fill: #253f95;
-    }
-
-    .tail-shape {
-        fill: #0b1828;
-    }
-
-    .tail {
-        transform-box: view-box;
-        transform-origin: 0 0;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-    }
-
-    /* The base and tip share one 10.3s schedule; the tip lags a little, like a whip. */
-
-    .tail-base {
-        animation-name: tail-base;
-        animation-duration: 10.3s;
-    }
-
-    .tail-tip {
-        animation-name: tail-tip;
-        animation-duration: 10.3s;
-    }
-
-    /* A slower, separate lift so the wags don't repeat on a fixed beat. */
-
-    .tail-lift {
-        animation-name: tail-lift;
-        animation-duration: 16.9s;
-    }
-
-    /* ---------- cat ears ---------- */
-
-    .ear-patch-left {
-        fill: #203b93;
-    }
-
-    .ear-patch-right {
-        fill: #223b92;
-    }
-
-    .ear {
-        fill: #0b1828;
-        transform-box: view-box;
-        transform-origin: 0 0;
-        animation-timing-function: ease-in-out;
-        animation-iteration-count: infinite;
-    }
-
-    /* Different lengths, so the ears almost never flick together. */
-
-    .ear-left {
-        animation-name: ear-left;
-        animation-duration: 7.7s;
-    }
-
-    .ear-right {
-        animation-name: ear-right;
-        animation-duration: 12.1s;
-    }
-
-
-    /* ---------- vending machine light ---------- */
-
-    .light {
-        position: absolute;
-        inset: 0;
-        mix-blend-mode: screen;
-        animation: flicker-a 7.3s linear infinite;
-        will-change: opacity;
-    }
-
-    .light-inner {
-        position: absolute;
-        inset: 0;
-        animation: flicker-b 11.9s linear infinite;
-        will-change: opacity;
+    .cloud-layer.variant-1 {
+      display: none;
     }
 
     .glow {
-        position: absolute;
-        border-radius: 50%;
-        will-change: transform, opacity;
-    }
-
-    .glow-machine {
-        left: 22.7%;
-        top: 52%;
-        width: 16%;
-        height: 34%;
-        background: radial-gradient(ellipse at center, rgba(255, 210, 90, 0.45) 0%, rgba(255, 170, 40, 0.2) 40%, transparent 70%);
-        animation: hum 4.2s ease-in-out infinite;
-    }
-
-    .glow-ground {
-        left: 15.5%;
-        top: 83%;
-        width: 26%;
-        height: 18%;
-        background: radial-gradient(ellipse at center, rgba(255, 200, 70, 0.4) 0%, rgba(255, 160, 30, 0.18) 45%, transparent 72%);
-        animation: hum 4.2s ease-in-out 0.15s infinite;
-    }
-
-    /* Darkens the lit panel and the puddle while the light cuts out. */
-
-    .dim {
-        position: absolute;
-        inset: 0;
-        mix-blend-mode: multiply;
-        opacity: 0;
-        will-change: opacity;
-    }
-
-    .dim-a {
-        animation: dark-a 7.3s linear infinite;
-    }
-
-    .dim-b {
-        animation: dark-b 11.9s linear infinite;
-    }
-
-    .dim-panel {
-        position: absolute;
-        left: 27.2%;
-        top: 58%;
-        width: 7.1%;
-        height: 22.4%;
-        border-radius: 4px;
-        background: #2a2540;
-    }
-
-    .dim-pool {
-        position: absolute;
-        left: 17%;
-        top: 82%;
-        width: 24%;
-        height: 20%;
-        background: radial-gradient(ellipse at center, #2a2540 35%, transparent 72%);
-    }
-
-    /* ---------- fireflies ---------- */
-
-    .fireflies {
-        position: absolute;
-        inset: 0;
+      opacity: 0.85;
     }
 
     .fly {
-        position: absolute;
-        left: var(--x);
-        top: var(--y);
-        width: 4px;
-        height: 4px;
-        border-radius: 50%;
-        background: #ffe9a0;
-        box-shadow: 0 0 8px 2px #ffd34d;
-        opacity: 0;
-        animation: drift var(--dur) ease-in-out var(--delay) infinite;
-        will-change: transform, opacity;
+      opacity: 0.6;
     }
 
-    /* ---------- keyframes ---------- */
+    .shooting {
+      display: none;
+    }
+  }
 
-    @keyframes twinkle {
-        0%,
-        100% {
-            transform: scale(0.8);
-            opacity: 0.25;
-        }
-
-        50% {
-            transform: scale(1.1);
-            opacity: 1;
-        }
+  @media (max-width: 768px) {
+    .cloud-haze,
+    .cloud-far,
+    .cloud-bank {
+      opacity: 1;
+      animation: none;
+      will-change: auto;
     }
 
-    @keyframes sparkle {
-        0%,
-        100% {
-            transform: scale(0.5) rotate(0deg);
-            opacity: 0.15;
-        }
-
-        45% {
-            transform: scale(1.15) rotate(8deg);
-            opacity: 1;
-        }
-
-        60% {
-            transform: scale(0.9) rotate(4deg);
-            opacity: 0.75;
-        }
+    .cloud-haze.variant-1,
+    .cloud-far.variant-1,
+    .cloud-bank.variant-1 {
+      display: none;
     }
 
-    @keyframes shoot {
-        0% {
-            transform: translateX(0);
-            opacity: 0;
-        }
-
-        1% {
-            opacity: 1;
-        }
-
-        6% {
-            opacity: 0.9;
-        }
-
-        8% {
-            transform: translateX(var(--travel));
-            opacity: 0;
-        }
-
-        100% {
-            transform: translateX(var(--travel));
-            opacity: 0;
-        }
-    }
-
-    @keyframes cloud-drift {
-        0% {
-            transform: translateX(calc(var(--range) * -1));
-            opacity: 0;
-        }
-
-        20% {
-            opacity: 1;
-        }
-
-        75% {
-            opacity: 1;
-        }
-
-        100% {
-            transform: translateX(var(--range));
-            opacity: 0;
-        }
-    }
-
-    @keyframes cable-sway {
-        0%,
-        100% {
-            transform: scaleY(1);
-        }
-
-        30% {
-            transform: scaleY(1.14);
-        }
-
-        55% {
-            transform: scaleY(0.9);
-        }
-
-        80% {
-            transform: scaleY(1.05);
-        }
-    }
-
-    @keyframes cable-swing {
-        0%,
-        100% {
-            transform: rotate(-5deg);
-        }
-
-        50% {
-            transform: rotate(7deg);
-        }
-    }
-
-    @keyframes tail-base {
-        0%,
-        58%,
-        100% {
-            transform: rotate(0deg);
-        }
-
-        62% {
-            transform: rotate(-14deg);
-        }
-
-        66% {
-            transform: rotate(-3deg);
-        }
-
-        70% {
-            transform: rotate(-12deg);
-        }
-
-        76% {
-            transform: rotate(0deg);
-        }
-    }
-
-    @keyframes tail-tip {
-        0%,
-        59%,
-        100% {
-            transform: rotate(22deg);
-        }
-
-        63.5% {
-            transform: rotate(-28deg);
-        }
-
-        67.5% {
-            transform: rotate(10deg);
-        }
-
-        71.5% {
-            transform: rotate(-22deg);
-        }
-
-        78% {
-            transform: rotate(22deg);
-        }
-    }
-
-    @keyframes tail-lift {
-        0%,
-        30%,
-        100% {
-            transform: rotate(0deg);
-        }
-
-        33% {
-            transform: rotate(-10deg);
-        }
-
-        37% {
-            transform: rotate(-4deg);
-        }
-
-        40% {
-            transform: rotate(0deg);
-        }
-    }
-
-    @keyframes ear-left {
-        0%,
-        40%,
-        100% {
-            transform: rotate(0deg);
-        }
-
-        41.5% {
-            transform: rotate(-24deg);
-        }
-
-        43.5% {
-            transform: rotate(0deg);
-        }
-
-        45% {
-            transform: rotate(-14deg);
-        }
-
-        47% {
-            transform: rotate(0deg);
-        }
-    }
-
-    @keyframes ear-right {
-        0%,
-        72%,
-        100% {
-            transform: rotate(0deg);
-        }
-
-        73.2% {
-            transform: rotate(26deg);
-        }
-
-        75% {
-            transform: rotate(0deg);
-        }
-    }
-
-    @keyframes hum {
-        0%,
-        100% {
-            transform: scale(0.97);
-            opacity: 0.8;
-        }
-
-        40% {
-            transform: scale(1.03);
-            opacity: 1;
-        }
-
-        70% {
-            transform: scale(1);
-            opacity: 0.9;
-        }
-    }
-
-    @keyframes flicker-a {
-        0% {
-            opacity: 1;
-        }
-
-        41% {
-            opacity: 1;
-        }
-
-        41.5% {
-            opacity: 0.15;
-        }
-
-        42.5% {
-            opacity: 1;
-        }
-
-        43% {
-            opacity: 0.3;
-        }
-
-        44% {
-            opacity: 0.95;
-        }
-
-        100% {
-            opacity: 1;
-        }
-    }
-
-    @keyframes dark-a {
-        0% {
-            opacity: 0;
-        }
-
-        41% {
-            opacity: 0;
-        }
-
-        41.5% {
-            opacity: 0.85;
-        }
-
-        42.5% {
-            opacity: 0;
-        }
-
-        43% {
-            opacity: 0.7;
-        }
-
-        44% {
-            opacity: 0.05;
-        }
-
-        100% {
-            opacity: 0;
-        }
-    }
-
-    @keyframes flicker-b {
-        0% {
-            opacity: 1;
-        }
-
-        70% {
-            opacity: 1;
-        }
-
-        70.4% {
-            opacity: 0.1;
-        }
-
-        72.5% {
-            opacity: 0.1;
-        }
-
-        72.9% {
-            opacity: 1;
-        }
-
-        73.4% {
-            opacity: 0.4;
-        }
-
-        73.8% {
-            opacity: 1;
-        }
-
-        88% {
-            opacity: 1;
-        }
-
-        88.3% {
-            opacity: 0.6;
-        }
-
-        88.6% {
-            opacity: 1;
-        }
-
-        100% {
-            opacity: 1;
-        }
-    }
-
-    @keyframes dark-b {
-        0% {
-            opacity: 0;
-        }
-
-        70% {
-            opacity: 0;
-        }
-
-        70.4% {
-            opacity: 0.9;
-        }
-
-        72.5% {
-            opacity: 0.9;
-        }
-
-        72.9% {
-            opacity: 0;
-        }
-
-        73.4% {
-            opacity: 0.6;
-        }
-
-        73.8% {
-            opacity: 0;
-        }
-
-        88% {
-            opacity: 0;
-        }
-
-        88.3% {
-            opacity: 0.35;
-        }
-
-        88.6% {
-            opacity: 0;
-        }
-
-        100% {
-            opacity: 0;
-        }
-    }
-
-    @keyframes drift {
-        0% {
-            transform: translate(0, 0);
-            opacity: 0;
-        }
-
-        30% {
-            opacity: 1;
-        }
-
-        50% {
-            transform: translate(20px, -30px);
-        }
-
-        70% {
-            opacity: 0.8;
-        }
-
-        100% {
-            transform: translate(-10px, -60px);
-            opacity: 0;
-        }
-    }
-
-    /* ---------- page stacking ---------- */
-
-    :global(body) > :global(*) {
-        position: relative;
-        z-index: 1;
-    }
-
-    /* ---------- reduced motion ---------- */
-
-    @media (prefers-reduced-motion: reduce) {
-        .star,
-        .big-star,
-        .cloud-layer,
-        .cable,
-        .tail,
-        .ear,
-        .light,
-        .light,
-        .light-inner,
-        .glow,
-        .dim,
-        .fly {
-            animation: none;
-        }
-
-        .star {
-            opacity: 0.7;
-        }
-
-        .big-star {
-            opacity: 0.9;
-        }
-
-        .cloud-layer.variant-0 {
-            opacity: 1;
-        }
-
-        .cloud-layer.variant-1 {
-            display: none;
-        }
-
-        .glow {
-            opacity: 0.85;
-        }
-
-        .fly {
-            opacity: 0.6;
-        }
-
-        .shooting {
-            display: none;
-        }
-    }
+    /* .star-group { */
+    /*   animation: none; */
+    /*   opacity: 0.7; */
+    /* } */
+  }
 </style>

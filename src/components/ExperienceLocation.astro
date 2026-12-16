@@ -1,0 +1,112 @@
+---
+import SmallTextSeparator from "../components/SmallTextSeparator.astro";
+
+const { workplace, tooltip = "" } = Astro.props;
+---
+
+<div class="work-entry">
+  <div class="workplace-location-container">
+    <div class="tooltip-hover">
+      <h2 class:list={{ workplace: true, tooltip: tooltip !== "" }}>{workplace}</h2>
+      {tooltip && <span class="tooltiptext">{tooltip}</span>}
+    </div>
+    <SmallTextSeparator margin=10pt />
+    <slot name="workplace-links" />
+  </div>
+  <div class="workplace-large-container">
+    <vr class="workplace-vline"></vr>
+    <div class="workplace-small-container">
+      <slot />
+    </div>
+  </div>
+</div>
+
+
+<style>
+  .workplace-location-container {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .workplace-large-container {
+    display: flex;
+    flex-direction: row;
+  }
+
+  .work-entry {
+    margin-bottom: 30px;
+  }
+
+  .workplace {
+    font-size: 24px;
+  }
+
+
+  .tooltip-hover {
+    position: relative;
+  }
+
+  .tooltip {
+    border-bottom: 1px dashed white; /* Add dots under the hoverable text */
+    cursor: pointer;
+  }
+
+  /* Tooltip text */
+  .tooltiptext {
+    visibility: hidden; /* Hidden by default */
+    /* margin-left: 30px; */
+    /* margin-bottom: 30px; */
+    width: max-content;
+    /* max-width: 1000px; */
+    max-width: min(1000px, calc(100vw - 15em));
+    top: 100%;
+    background-color: #222;
+    color: #ffffff;
+    text-align: center;
+    padding: 5px;
+    border: 1px dashed white;
+    border-radius: 6px;
+    position: absolute;
+    z-index: 1; /* Ensure tooltip is displayed above content */
+  }
+
+  /* Show the tooltip text on hover */
+  .tooltip:hover + .tooltiptext {
+    visibility: visible;
+  }
+
+  .workplace-vline {
+    position: relative;
+    border: 0;
+    border-left: 2px solid white;
+    margin-left: 2em;
+    margin-right: 1em;
+  }
+
+  .workplace-vline::before {
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: white;
+  }
+
+  .workplace-vline::after {
+    content: "";
+    position: absolute;
+    top: -10px;
+    left: -6px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: white;
+  }
+
+  .workplace-small-container {
+    flex: 1;
+  }
+</style>
