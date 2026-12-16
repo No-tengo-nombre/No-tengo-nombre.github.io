@@ -30,6 +30,12 @@ const tinyStars = Array.from({ length: 1000 }, () => ({
   duration: rand(2, 6),
 }));
 
+const starGroups = Array.from({ length: 8 }, (_, g) => ({
+  delay: rand(0, 6),
+  duration: rand(3, 7),
+  stars: tinyStars.filter((_, i) => i % 8 === g),
+}));
+
 const bigStars = Array.from({ length: 7 }, () => ({
   x: rand(3, 97),
   y: rand(3, 45),
@@ -432,11 +438,24 @@ const cables = Array.of(
     <div class="sunset"></div>
 
     <div class="stars">
-      {tinyStars.map((s) => (
-        <span
-          class="star"
-          style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`}
-        />
+      <!-- {tinyStars.map((s) => ( -->
+      <!--   <span -->
+      <!--     class="star" -->
+      <!--     style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px; --delay: ${s.delay}s; --dur: ${s.duration}s;`} -->
+      <!--   /> -->
+      <!-- ))} -->
+      {starGroups.map((group) => (
+        <div
+          class="star-group"
+          style={`--delay: ${group.delay}s; --dur: ${group.duration}s;`}
+        >
+          {group.stars.map((s) => (
+            <span
+              class="star"
+              style={`--x: ${s.x}%; --y: ${s.y}%; --size: ${s.size}px;`}
+            />
+          ))}
+        </div>
       ))}
       {bigStars.map((s) => (
         <span
@@ -454,209 +473,209 @@ const cables = Array.of(
       ))}
     </div>
 
-    <svg class="svg-defs" width="0" height="0" focusable="false">
-      <defs>
-        <filter
-          id="edge-billow"
-          filterUnits="userSpaceOnUse"
-          x="-200"
-          y="-200"
-          width="4240"
-          height="2560"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.018"
-            numOctaves="4"
-            seed="4"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="55"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="warped"
-          />
-          <feGaussianBlur in="warped" stdDeviation="20" />
-        </filter>
+    <!-- <svg class="svg-defs" width="0" height="0" focusable="false"> -->
+    <!--   <defs> -->
+    <!--     <filter -->
+    <!--       id="edge-billow" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feTurbulence -->
+    <!--         type="fractalNoise" -->
+    <!--         baseFrequency="0.018" -->
+    <!--         numOctaves="4" -->
+    <!--         seed="4" -->
+    <!--         result="noise" -->
+    <!--       /> -->
+    <!--       <feDisplacementMap -->
+    <!--         in="SourceGraphic" -->
+    <!--         in2="noise" -->
+    <!--         scale="55" -->
+    <!--         xChannelSelector="R" -->
+    <!--         yChannelSelector="G" -->
+    <!--         result="warped" -->
+    <!--       /> -->
+    <!--       <feGaussianBlur in="warped" stdDeviation="20" /> -->
+    <!--     </filter> -->
 
-        <filter
-          id="edge-ragged"
-          filterUnits="userSpaceOnUse"
-          x="-200"
-          y="-200"
-          width="4240"
-          height="2560"
-        >
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.004 0.014"
-            numOctaves="4"
-            seed="9"
-            result="noise"
-          />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="noise"
-            scale="120"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="warped"
-          />
-          <feGaussianBlur in="warped" stdDeviation="20" />
-        </filter>
+    <!--     <filter -->
+    <!--       id="edge-ragged" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feTurbulence -->
+    <!--         type="fractalNoise" -->
+    <!--         baseFrequency="0.004 0.014" -->
+    <!--         numOctaves="4" -->
+    <!--         seed="9" -->
+    <!--         result="noise" -->
+    <!--       /> -->
+    <!--       <feDisplacementMap -->
+    <!--         in="SourceGraphic" -->
+    <!--         in2="noise" -->
+    <!--         scale="120" -->
+    <!--         xChannelSelector="R" -->
+    <!--         yChannelSelector="G" -->
+    <!--         result="warped" -->
+    <!--       /> -->
+    <!--       <feGaussianBlur in="warped" stdDeviation="20" /> -->
+    <!--     </filter> -->
 
-        <filter
-          id="edge-blur"
-          filterUnits="userSpaceOnUse"
-          x="-200"
-          y="-200"
-          width="4240"
-          height="2560"
-        >
-          <feGaussianBlur stdDeviation="30" />
-        </filter>
-      </defs>
-    </svg>
+    <!--     <filter -->
+    <!--       id="edge-blur" -->
+    <!--       filterUnits="userSpaceOnUse" -->
+    <!--       x="-200" -->
+    <!--       y="-200" -->
+    <!--       width="4240" -->
+    <!--       height="2560" -->
+    <!--     > -->
+    <!--       <feGaussianBlur stdDeviation="30" /> -->
+    <!--     </filter> -->
+    <!--   </defs> -->
+    <!-- </svg> -->
 
-    {cloudLayers.map((layer) =>
-      layer.variants.map((v, i) => (
-        <div class={`cloud-layer cloud-${layer.name} variant-${i}`}>
-          <svg
-            class="cloud-svg"
-            viewBox="0 0 3840 2160"
-            preserveAspectRatio="none"
-            focusable="false"
-          >
-            <defs>
-              <mask
-                id={`${v.id}-shape`}
-                maskUnits="userSpaceOnUse"
-                x="-200"
-                y="-200"
-                width="4240"
-                height="2560"
-              >
-                <g filter={`url(#${v.edge})`}>
-                  {v.puffs.map((p) => (
-                    <ellipse
-                      cx={p.x}
-                      cy={p.y}
-                      rx={p.rx}
-                      ry={p.ry}
-                      fill="#ffffff"
-                    />
-                  ))}
-                </g>
-              </mask>
+    <!-- {cloudLayers.map((layer) => -->
+    <!--   layer.variants.map((v, i) => ( -->
+    <!--     <div class={`cloud-layer cloud-${layer.name} variant-${i}`}> -->
+    <!--       <svg -->
+    <!--         class="cloud-svg" -->
+    <!--         viewBox="0 0 3840 2160" -->
+    <!--         preserveAspectRatio="none" -->
+    <!--         focusable="false" -->
+    <!--       > -->
+    <!--         <defs> -->
+    <!--           <mask -->
+    <!--             id={`${v.id}-shape`} -->
+    <!--             maskUnits="userSpaceOnUse" -->
+    <!--             x="-200" -->
+    <!--             y="-200" -->
+    <!--             width="4240" -->
+    <!--             height="2560" -->
+    <!--           > -->
+    <!--             <g filter={`url(#${v.edge})`}> -->
+    <!--               {v.puffs.map((p) => ( -->
+    <!--                 <ellipse -->
+    <!--                   cx={p.x} -->
+    <!--                   cy={p.y} -->
+    <!--                   rx={p.rx} -->
+    <!--                   ry={p.ry} -->
+    <!--                   fill="#ffffff" -->
+    <!--                 /> -->
+    <!--               ))} -->
+    <!--             </g> -->
+    <!--           </mask> -->
 
-              <linearGradient
-                id={`${v.id}-fill`}
-                gradientUnits="userSpaceOnUse"
-                x1="0"
-                y1={v.top}
-                x2="0"
-                y2={v.base}
-              >
-                {v.fill.map((s) => (
-                  <stop
-                    offset={s.at}
-                    stop-color={s.color}
-                    stop-opacity={s.alpha}
-                  />
-                ))}
-              </linearGradient>
+    <!--           <linearGradient -->
+    <!--             id={`${v.id}-fill`} -->
+    <!--             gradientUnits="userSpaceOnUse" -->
+    <!--             x1="0" -->
+    <!--             y1={v.top} -->
+    <!--             x2="0" -->
+    <!--             y2={v.base} -->
+    <!--           > -->
+    <!--             {v.fill.map((s) => ( -->
+    <!--               <stop -->
+    <!--                 offset={s.at} -->
+    <!--                 stop-color={s.color} -->
+    <!--                 stop-opacity={s.alpha} -->
+    <!--               /> -->
+    <!--             ))} -->
+    <!--           </linearGradient> -->
 
-              {v.light && (
-                <radialGradient
-                  id={`${v.id}-light`}
-                  gradientUnits="userSpaceOnUse"
-                  cx={v.light.cx}
-                  cy={v.light.cy}
-                  r={v.light.radius}
-                >
-                  <stop
-                    offset="0"
-                    stop-color={v.light.color}
-                    stop-opacity={v.light.alpha}
-                  />
-                  <stop
-                    offset="1"
-                    stop-color={v.light.color}
-                    stop-opacity="0"
-                  />
-                </radialGradient>
-              )}
+    <!--           {v.light && ( -->
+    <!--             <radialGradient -->
+    <!--               id={`${v.id}-light`} -->
+    <!--               gradientUnits="userSpaceOnUse" -->
+    <!--               cx={v.light.cx} -->
+    <!--               cy={v.light.cy} -->
+    <!--               r={v.light.radius} -->
+    <!--             > -->
+    <!--               <stop -->
+    <!--                 offset="0" -->
+    <!--                 stop-color={v.light.color} -->
+    <!--                 stop-opacity={v.light.alpha} -->
+    <!--               /> -->
+    <!--               <stop -->
+    <!--                 offset="1" -->
+    <!--                 stop-color={v.light.color} -->
+    <!--                 stop-opacity="0" -->
+    <!--               /> -->
+    <!--             </radialGradient> -->
+    <!--           )} -->
 
-              {v.shadow && (
-                <radialGradient
-                  id={`${v.id}-shadow`}
-                  gradientUnits="userSpaceOnUse"
-                  cx={v.shadow.cx}
-                  cy={v.shadow.cy}
-                  r={v.shadow.radius}
-                >
-                  <stop
-                    offset="0"
-                    stop-color={v.shadow.color}
-                    stop-opacity={v.shadow.alpha}
-                  />
-                  <stop
-                    offset="1"
-                    stop-color={v.shadow.color}
-                    stop-opacity="0"
-                  />
-                </radialGradient>
-              )}
-            </defs>
+    <!--           {v.shadow && ( -->
+    <!--             <radialGradient -->
+    <!--               id={`${v.id}-shadow`} -->
+    <!--               gradientUnits="userSpaceOnUse" -->
+    <!--               cx={v.shadow.cx} -->
+    <!--               cy={v.shadow.cy} -->
+    <!--               r={v.shadow.radius} -->
+    <!--             > -->
+    <!--               <stop -->
+    <!--                 offset="0" -->
+    <!--                 stop-color={v.shadow.color} -->
+    <!--                 stop-opacity={v.shadow.alpha} -->
+    <!--               /> -->
+    <!--               <stop -->
+    <!--                 offset="1" -->
+    <!--                 stop-color={v.shadow.color} -->
+    <!--                 stop-opacity="0" -->
+    <!--               /> -->
+    <!--             </radialGradient> -->
+    <!--           )} -->
+    <!--         </defs> -->
 
-            {v.halo && (
-              <g filter="url(#edge-blur)" opacity={v.halo.alpha}>
-                {v.puffs.map((p) => (
-                  <ellipse
-                    cx={p.x + p.rx * 0.4}
-                    cy={p.y}
-                    rx={p.rx * 1.2}
-                    ry={p.ry * 1.1}
-                    fill={v.halo.color}
-                  />
-                ))}
-              </g>
-            )}
+    <!--         {v.halo && ( -->
+    <!--           <g filter="url(#edge-blur)" opacity={v.halo.alpha}> -->
+    <!--             {v.puffs.map((p) => ( -->
+    <!--               <ellipse -->
+    <!--                 cx={p.x + p.rx * 0.4} -->
+    <!--                 cy={p.y} -->
+    <!--                 rx={p.rx * 1.2} -->
+    <!--                 ry={p.ry * 1.1} -->
+    <!--                 fill={v.halo.color} -->
+    <!--               /> -->
+    <!--             ))} -->
+    <!--           </g> -->
+    <!--         )} -->
 
-            <g mask={`url(#${v.id}-shape)`} opacity={v.opacity}>
-              <rect
-                x={v.left}
-                y={v.top}
-                width={v.width}
-                height={v.height}
-                fill={`url(#${v.id}-fill)`}
-              />
-              {v.light && (
-                <rect
-                  x={v.left}
-                  y={v.top}
-                  width={v.width}
-                  height={v.height}
-                  fill={`url(#${v.id}-light)`}
-                />
-              )}
-              {v.shadow && (
-                <rect
-                  x={v.left}
-                  y={v.top}
-                  width={v.width}
-                  height={v.height}
-                  fill={`url(#${v.id}-shadow)`}
-                />
-              )}
-            </g>
-          </svg>
-        </div>
-      )),
-    )}
+    <!--         <g mask={`url(#${v.id}-shape)`} opacity={v.opacity}> -->
+    <!--           <rect -->
+    <!--             x={v.left} -->
+    <!--             y={v.top} -->
+    <!--             width={v.width} -->
+    <!--             height={v.height} -->
+    <!--             fill={`url(#${v.id}-fill)`} -->
+    <!--           /> -->
+    <!--           {v.light && ( -->
+    <!--             <rect -->
+    <!--               x={v.left} -->
+    <!--               y={v.top} -->
+    <!--               width={v.width} -->
+    <!--               height={v.height} -->
+    <!--               fill={`url(#${v.id}-light)`} -->
+    <!--             /> -->
+    <!--           )} -->
+    <!--           {v.shadow && ( -->
+    <!--             <rect -->
+    <!--               x={v.left} -->
+    <!--               y={v.top} -->
+    <!--               width={v.width} -->
+    <!--               height={v.height} -->
+    <!--               fill={`url(#${v.id}-shadow)`} -->
+    <!--             /> -->
+    <!--           )} -->
+    <!--         </g> -->
+    <!--       </svg> -->
+    <!--     </div> -->
+    <!--   )), -->
+    <!-- )} -->
 
     <div class="foreground"></div>
 
@@ -839,6 +858,28 @@ const cables = Array.of(
     );
   }
 
+  /* .star { */
+  /*   position: absolute; */
+  /*   left: var(--x); */
+  /*   top: var(--y); */
+  /*   width: var(--size); */
+  /*   height: var(--size); */
+  /*   border-radius: 50%; */
+  /*   background: #f4f8ff; */
+  /*   box-shadow: 0 0 3px 0 rgba(220, 235, 255, 0.8); */
+  /*   opacity: 0.3; */
+  /*   animation: twinkle var(--dur) ease-in-out var(--delay) infinite; */
+  /*   /1* will-change: transform, opacity; *1/ */
+  /* } */
+
+  .star-group {
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    animation: group-twinkle var(--dur) ease-in-out var(--delay) infinite;
+    will-change: opacity;
+  }
+
   .star {
     position: absolute;
     left: var(--x);
@@ -848,9 +889,17 @@ const cables = Array.of(
     border-radius: 50%;
     background: #f4f8ff;
     box-shadow: 0 0 3px 0 rgba(220, 235, 255, 0.8);
-    opacity: 0.3;
-    animation: twinkle var(--dur) ease-in-out var(--delay) infinite;
-    will-change: transform, opacity;
+  }
+
+  @keyframes group-twinkle {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+
+    50% {
+      opacity: 1;
+    }
   }
 
   .big-star {
@@ -1140,9 +1189,20 @@ const cables = Array.of(
 
   /* ---------- vending machine light ---------- */
 
+/*   .light { */
+/*     position: absolute; */
+/*     inset: 0; */
+/*     mix-blend-mode: screen; */
+/*     animation: flicker-a 7.3s linear infinite; */
+/*     /1* will-change: opacity; *1/ */
+/*   } */
+
   .light {
     position: absolute;
-    inset: 0;
+    left: 15%;
+    top: 51%;
+    width: 27%;
+    height: 51%;
     mix-blend-mode: screen;
     animation: flicker-a 7.3s linear infinite;
     will-change: opacity;
@@ -1161,39 +1221,63 @@ const cables = Array.of(
     will-change: transform, opacity;
   }
 
+  /* .glow-machine { */
+  /*   left: 22.7%; */
+  /*   top: 52%; */
+  /*   width: 16%; */
+  /*   height: 34%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     rgba(255, 210, 90, 0.45) 0%, */
+  /*     rgba(255, 170, 40, 0.2) 40%, */
+  /*     transparent 70% */
+  /*   ); */
+  /*   animation: hum 4.2s ease-in-out infinite; */
+  /* } */
+
+  /* .glow-ground { */
+  /*   left: 15.5%; */
+  /*   top: 83%; */
+  /*   width: 26%; */
+  /*   height: 18%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     rgba(255, 200, 70, 0.4) 0%, */
+  /*     rgba(255, 160, 30, 0.18) 45%, */
+  /*     transparent 72% */
+  /*   ); */
+  /*   animation: hum 4.2s ease-in-out 0.15s infinite; */
+  /* } */
+
   .glow-machine {
-    left: 22.7%;
-    top: 52%;
-    width: 16%;
-    height: 34%;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(255, 210, 90, 0.45) 0%,
-      rgba(255, 170, 40, 0.2) 40%,
-      transparent 70%
-    );
-    animation: hum 4.2s ease-in-out infinite;
+    left: 28.52%;
+    top: 1.96%;
+    width: 59.26%;
+    height: 66.67%;
   }
 
   .glow-ground {
-    left: 15.5%;
-    top: 83%;
-    width: 26%;
-    height: 18%;
-    background: radial-gradient(
-      ellipse at center,
-      rgba(255, 200, 70, 0.4) 0%,
-      rgba(255, 160, 30, 0.18) 45%,
-      transparent 72%
-    );
-    animation: hum 4.2s ease-in-out 0.15s infinite;
+    left: 1.85%;
+    top: 62.75%;
+    width: 96.3%;
+    height: 35.29%;
   }
 
   /* Darkens the lit panel and the puddle while the light cuts out. */
 
+  /* .dim { */
+  /*   position: absolute; */
+  /*   inset: 0; */
+  /*   mix-blend-mode: multiply; */
+  /*   opacity: 0; */
+  /*   /1* will-change: opacity; *1/ */
+  /* } */
   .dim {
     position: absolute;
-    inset: 0;
+    left: 15%;
+    top: 51%;
+    width: 27%;
+    height: 51%;
     mix-blend-mode: multiply;
     opacity: 0;
     will-change: opacity;
@@ -1207,27 +1291,41 @@ const cables = Array.of(
     animation: dark-b 11.9s linear infinite;
   }
 
+  /* .dim-panel { */
+  /*   position: absolute; */
+  /*   left: 27.2%; */
+  /*   top: 58%; */
+  /*   width: 7.1%; */
+  /*   height: 22.4%; */
+  /*   border-radius: 4px; */
+  /*   background: #2a2540; */
+  /* } */
+
+  /* .dim-pool { */
+  /*   position: absolute; */
+  /*   left: 17%; */
+  /*   top: 82%; */
+  /*   width: 24%; */
+  /*   height: 20%; */
+  /*   background: radial-gradient( */
+  /*     ellipse at center, */
+  /*     #2a2540 35%, */
+  /*     transparent 72% */
+  /*   ); */
+  /* } */
+
   .dim-panel {
-    position: absolute;
-    left: 27.2%;
-    top: 58%;
-    width: 7.1%;
-    height: 22.4%;
-    border-radius: 4px;
-    background: #2a2540;
+    left: 45.19%;
+    top: 13.73%;
+    width: 26.3%;
+    height: 43.92%;
   }
 
   .dim-pool {
-    position: absolute;
-    left: 17%;
-    top: 82%;
-    width: 24%;
-    height: 20%;
-    background: radial-gradient(
-      ellipse at center,
-      #2a2540 35%,
-      transparent 72%
-    );
+    left: 7.41%;
+    top: 60.78%;
+    width: 88.89%;
+    height: 39.22%;
   }
 
   /* ---------- fireflies ---------- */
@@ -1713,5 +1811,26 @@ const cables = Array.of(
     .shooting {
       display: none;
     }
+  }
+
+  @media (max-width: 768px) {
+    .cloud-haze,
+    .cloud-far,
+    .cloud-bank {
+      opacity: 1;
+      animation: none;
+      will-change: auto;
+    }
+
+    .cloud-haze.variant-1,
+    .cloud-far.variant-1,
+    .cloud-bank.variant-1 {
+      display: none;
+    }
+
+    /* .star-group { */
+    /*   animation: none; */
+    /*   opacity: 0.7; */
+    /* } */
   }
 </style>

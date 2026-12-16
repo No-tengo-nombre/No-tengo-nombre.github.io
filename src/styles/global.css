@@ -28,3 +28,9 @@ banner {
 .glass {
   backdrop-filter: blur(50px);
 }
+
+@media (max-width: 768px) {
+  .glass {
+    backdrop-filter: blur(10px);
+  }
+}
