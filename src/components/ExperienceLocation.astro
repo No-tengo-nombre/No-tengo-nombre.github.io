@@ -7,7 +7,7 @@ const { workplace } = Astro.props;
 <div class="work-entry">
   <div class="workplace-location-container">
     <h2 class="workplace">{workplace}</h2>
-    <SmallTextSeparator margin=20pt />
+    <SmallTextSeparator margin=10pt />
     <slot name="workplace-links" />
   </div>
   <div class="workplace-large-container">
@@ -33,6 +33,10 @@ const { workplace } = Astro.props;
 
   .work-entry {
     margin-bottom: 30px;
+  }
+
+  .workplace {
+    font-size: 24px;
   }
 
   .workplace-vline {
