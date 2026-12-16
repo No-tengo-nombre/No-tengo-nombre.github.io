@@ -1,0 +1,48 @@
+---
+import "../styles/global.css";
+import HomeLayout from "../layouts/HomeLayout.astro";
+---
+
+<HomeLayout>
+  <!-- <div id="root"> -->
+    <div class="glass dark-transparent-bg" id="container">
+      <span id="error">404</span>
+      <span id="oops">Oops...</span>
+      <a href="/" id="link-back">Home</a>
+    </div>
+  <!-- </div> -->
+</HomeLayout>
+
+
+<style>
+  /* root { */
+  /*   display: flex; */
+  /*   flex-direction: column; */
+  /*   align-items: center; */
+  /* } */
+
+  #container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    font-size: 36pt;
+    width: fit-content;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding-top: 30px;
+    padding-bottom: 30px;
+    padding-left: 100px;
+    padding-right: 100px;
+  }
+
+  #error {
+    font-size: 140pt;
+  }
+
+  #link-back {
+    margin-top: 30px;
+    color: white;
+  }
+</style>
+
