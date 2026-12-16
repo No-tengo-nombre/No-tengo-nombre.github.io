@@ -4,11 +4,11 @@ const path = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (href: string) => path === href;
 ---
 
-<div class="index glass" id="nav-bar">
+<div class="index" id="nav-bar">
   <a href="/" class:list={{ "nav-item": true, active: isActive("/") }}>Home</a>
-  <a href="/experience" class:list={{ "nav-item": true, active: isActive("/experience") }}>Experience</a>
-  <a href="/projects" class:list={{ "nav-item": true, active: isActive("/projects") }}>Projects</a>
-  <a href="/education" class:list={{ "nav-item": true, active: isActive("/education") }}>Education</a>
+  <a href="/experience/" class:list={{ "nav-item": true, active: isActive("/experience") }}>Experience</a>
+  <a href="/projects/" class:list={{ "nav-item": true, active: isActive("/projects") }}>Projects</a>
+  <a href="/education/" class:list={{ "nav-item": true, active: isActive("/education") }}>Education</a>
 </div>
 
 <style>
@@ -21,8 +21,33 @@ const isActive = (href: string) => path === href;
     height: 40px;
     top: 0%;
     left: 0%;
-    background-color: rgba(0, 0, 0, 0.4);
+    /* background-color: rgba(0, 0, 0, 0.4); */
     z-index: 2;
+  }
+
+  #nav-bar::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 400%;
+    z-index: -1;
+    pointer-events: none;
+    background-color: rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(50px);
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 25%,
+      transparent 25%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      black 0%,
+      black 25%,
+      transparent 25%
+    );
   }
 
   #nav-bar.index {
